@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Entreno de fuerza</title>
+<meta name="claude:search" content="App móvil para registrar entrenamientos de fuerza por semanas y días. Propone peso y repeticiones de cada ejercicio a partir de la semana anterior, permite apuntar lo hecho serie a serie, lleva un temporizador de descanso y guarda notas de molestias. Incluye gráficas de progreso, ajustes por ejercicio y copia de seguridad.">
+<meta name="theme-color" content="#0B2545"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1626);--ink:light-dark(#0B2545,#e6edf6);--sec:light-dark(#0F5257,#7cc9c0);--acc:#14A37F;--accl:light-dark(#D7F2E8,#123d33);--b1:light-dark(#D6E2F0,#22385a);--b2:light-dark(#F2F6FA,#111f33);--mut:light-dark(#8A94A6,#9aa6b8);--err:light-dark(#b42318,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,Calibri,sans-serif;overflow-x:clip;padding-bottom:90px}
+h1,h2,h3{font-family:"Plus Jakarta Sans",Montserrat,sans-serif;margin:0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{background:var(--ink);color:var(--bg);padding:14px 16px 0}
+header .top{display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:720px;margin:0 auto}
+header h1{font-size:20px}
+header select{background:transparent;border:1px solid #ffffff55;border-radius:10px;padding:8px 10px;min-height:44px;color:inherit;font-size:16px}
+header select option{color:#0B2545}
+nav.tabs{display:flex;gap:4px;max-width:720px;margin:10px auto 0;overflow-x:auto}
+nav.tabs button{flex:1;background:none;border:0;border-bottom:3px solid transparent;padding:10px 6px;min-height:44px;color:inherit;opacity:.75;font-weight:600}
+nav.tabs button.on{opacity:1;border-color:var(--acc)}
+main{max-width:720px;margin:0 auto;padding:14px 14px}
+.days{display:flex;gap:6px;margin-bottom:12px}
+.days button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--b1);background:var(--bg);font-weight:600}
+.days button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.wkinfo{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;font-size:14px}
+.pill{display:inline-block;border-radius:99px;padding:3px 10px;background:var(--b1);font-size:13px;font-weight:600}
+.pill.g{background:var(--accl);color:var(--sec)}
+.card{border:1px solid var(--b1);border-radius:14px;padding:14px;margin-bottom:12px;background:var(--bg)}
+.card.done{border-color:var(--acc)}
+.card h3{font-size:17px;line-height:1.2}
+.meta{font-size:13px;color:var(--mut);margin-top:3px}
+.pres{margin:8px 0;font-size:15px;color:var(--sec);font-weight:600}
+.pain{font-size:13px;color:var(--err);margin-top:6px}
+.row{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) 70px 48px;gap:6px;align-items:center;margin-top:6px}
+.row.h{font-size:12px;color:var(--mut);margin-top:10px}
+.row input,.row select{width:100%;min-height:44px;border:1px solid var(--b1);border-radius:10px;padding:6px 8px;background:var(--b2);font-size:16px;text-align:center}
+.ok{min-height:44px;border-radius:10px;border:1px solid var(--b1);background:var(--bg);font-size:18px}
+.ok.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.notes{display:flex;gap:6px;margin-top:10px;align-items:center}
+.notes input{flex:1;min-height:40px;border:1px solid var(--b1);border-radius:10px;padding:6px 10px;background:var(--b2);font-size:16px}
+.chip{min-height:40px;border-radius:99px;border:1px solid var(--b1);background:var(--bg);padding:0 12px;font-size:14px;white-space:nowrap}
+.chip.on{background:var(--err);border-color:var(--err);color:#fff}
+.btn{min-height:44px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);padding:0 16px;font-weight:600}
+.btn.g{background:var(--acc);color:#fff}.btn.l{background:var(--b2);color:var(--ink);border:1px solid var(--b1)}
+#timer{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:var(--bg);display:none;padding:12px 16px calc(12px + env(safe-area-inset-bottom));z-index:9}
+#timer .in{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:10px}
+#timer b{font:700 30px "Plus Jakarta Sans",sans-serif;flex:1}
+#timer.end{background:var(--acc)}
+#timer button{min-height:44px;border-radius:10px;border:1px solid #ffffff66;background:none;color:inherit;padding:0 12px}
+.empty{color:var(--mut);padding:20px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:7px 6px;border-bottom:1px solid var(--b1);text-align:left}th{background:var(--b2);font-weight:600}
+.scroll{overflow-x:auto}
+.set input,.set select{width:100%;min-height:40px;border:1px solid var(--b1);border-radius:8px;padding:4px 6px;background:var(--b2);font-size:16px}
+label.f{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+textarea{width:100%;min-height:120px;border:1px solid var(--b1);border-radius:10px;padding:8px;background:var(--b2);font-size:14px}
+svg text{fill:var(--mut);font-size:11px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.kpi{background:var(--b2);border-radius:12px;padding:10px}.kpi b{display:block;font:700 20px "Plus Jakarta Sans",sans-serif;color:var(--acc)}.kpi span{font-size:12px;color:var(--sec)}
+#sync{font-size:12px;opacity:.8}
+details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:32px}
+</style></head><body>
+<header><div class="top"><h1>Entreno de fuerza</h1><select id="wk" aria-label="Semana"></select></div>
+<nav class="tabs"><button data-v="hoy" class="on">Entreno</button><button data-v="prog">Progreso</button><button data-v="aj">Ajustes</button></nav></header>
+<main id="main"><p class="empty">Cargando…</p></main>
+<div id="timer"><div class="in"><span>Descanso</span><b id="tt">0:00</b><button id="tplus">+15 s</button><button id="tskip">Cerrar</button></div></div>
+<script>const E={};
+E.ton=s=>s.reduce((a,[p,r])=>a+p*r,0);
+E.rm=s=>{const n=s.length,P=s.reduce((a,x)=>a+x[0],0)/n,R=s.reduce((a,x)=>a+x[1],0)/n;return P*(1+0.0333*R)};
+E.rnd=(v,inc)=>Math.max(inc,Math.round(v/inc)*inc);
+E.clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+E.dist=(tot,n)=>{tot=Math.max(n,tot);const a=tot/n,arr=[];for(let s=0;s<n-1;s++)arr.push(s<2?Math.ceil(a):Math.round(a));let last=tot-arr.reduce((x,y)=>x+y,0);while(last<1){let m=arr.indexOf(Math.max(...arr));arr[m]--;last++}arr.push(last);return arr};
+// W: weeks [{type}], setsOf(i,id) -> [[p,r]], par:{pct,series,inc,pmin,pmax}, g:{dpct,dcut,reent}
+E.prev=(W,setsOf,i,id)=>{for(let j=i-1;j>=0;j--){if(W[j].type==='deload')continue;if(setsOf(j,id).length)return j}return -1};
+E.real=(W,setsOf,j,id)=>{const p=E.prev(W,setsOf,j,id);if(p<0)return null;const a=E.ton(setsOf(p,id));return a?(E.ton(setsOf(j,id))/a-1)*100:null};
+E.presc=(W,setsOf,i,id,par,g)=>{
+  const w=W[i],p=E.prev(W,setsOf,i,id);if(p<0)return null;const ps=setsOf(p,id),R=E.rm(ps),T=E.ton(ps);
+  if(w.type==='reentry'){const s=ps.map(([pp,r])=>[E.rnd(pp*g.reent/100,par.inc),r]);return{sets:s,tgt:E.ton(s),prog:null,rm:R,from:p}}
+  if(w.type==='deload'){const wt=E.rnd(R*g.dpct/100,par.inc),tgt=T*(1-g.dcut/100),r=Math.max(1,Math.round(tgt/wt/par.series));return{sets:Array(par.series).fill(0).map(()=>[wt,r]),tgt,prog:-g.dcut,rm:R,from:p}}
+  const list=[];for(let j=i-1;j>=0;j--){const t=W[j].type;if(t==='deload')continue;if(t==='reentry'||t==='base')break;if(setsOf(j,id).length){const v=E.real(W,setsOf,j,id);if(v!=null)list.unshift(v)}}
+  const k=list.length,last=list.slice(-3);let prog=k?last.reduce((a,b)=>a+b,0)/last.length:5;
+  prog=k<2?E.clamp(prog,2,par.pmax):E.clamp(prog,par.pmin,par.pmax);
+  const wt=E.rnd(R*par.pct/100,par.inc),tgt=T*(1+prog/100),reps=E.dist(Math.round(tgt/wt),par.series);
+  return{sets:reps.map(r=>[wt,r]),tgt,prog,rm:R,from:p}};
+
+</script>
+<script>{
+let D={ex:[],hist:[],fixes:[]},EX=[];const MULTI=['d1e1','d1e2','d1e3','d2e1','d2e2','d3e1','d3e2','d3e3','d4e1','d4e3'];
+const LS='entreno-fuerza-pwa';
+const def=()=>({v:2,ex:[],hist:[],fixes:[],ts:0,g:{dpct:50,dcut:50,reent:87.5,drest:90},par:{},weeks:[{key:'n1',type:'reentry'}],log:{},cur:null,day:1});
+let S=def(),view='hoy',dirty=new Set(),tmr=null,tEnd=0;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f1=v=>(Math.round(v*10)/10).toLocaleString('es-ES');
+const kg=v=>(Math.round(v*100)/100).toLocaleString('es-ES');
+const par=id=>{const e=EX.find(x=>x.id===id),p=S.par[id]||{};return{pct:p.pct??75,series:p.series??4,inc:p.inc??e.inc,pmin:p.pmin??1,pmax:p.pmax??5,rest:p.rest??(MULTI.includes(id)?120:90)}};
+const TYPES={load:'Carga',deload:'Descanso activo',reentry:'Reentrada',base:'Inicial'};
+function syncD(){D={ex:S.ex||[],hist:S.hist||[],fixes:S.fixes||[]};EX=D.ex}
+function weeks(){syncD();let n=12,da=4;const H=D.hist.map(h=>({key:'h'+h.w,type:h.type,hist:true,label:h.w==='tm'?'Inicial':h.w.startsWith('DA')?h.w:'Semana '+h.w}));
+ const U=S.weeks.map(w=>({...w,label:w.type==='reentry'?'Reentrada':w.type==='deload'?'DA'+(++da):'Semana '+(++n)}));return H.concat(U)}
+let W=weeks();
+const hi=i=>D.hist[i];
+function setsOf(i,id){const w=W[i];if(!w)return[];if(w.hist)return hi(i).sets[id]||[];const l=S.log[w.key]?.[id];return l?l.s.filter(x=>x.ok&&x.p>0&&x.r>0).map(x=>[+x.p,+x.r]):[]}
+const presc=(i,id)=>E.presc(W,setsOf,i,id,par(id),S.g);
+function lastNote(i,id){for(let j=i-1;j>=0;j--){const w=W[j];if(w.hist)break;const l=S.log[w.key]?.[id];if(l&&(l.pain||l.txt))return{w:w.label,pain:l.pain,txt:l.txt}}return null}
+function curIdx(){let i=W.findIndex(w=>w.key===S.cur);if(i<0)i=W.length-1;return i}
+// ---------- persistence
+function stamp(k){S.ts=Date.now();try{localStorage.setItem(LS,JSON.stringify(S));syncMsg('Guardado en este móvil')}catch(e){syncMsg('No se pudo guardar: haz una copia en Ajustes')}}
+function syncMsg(t){const el=document.getElementById('sync');if(el)el.textContent=t}
+function loadLS(){try{const t=localStorage.getItem(LS);if(t){const o=JSON.parse(t);if(o&&o.v===2)S=Object.assign(def(),o)}}catch(e){}}
+function importObj(o){if(o&&o.v===2&&Array.isArray(o.ex)&&o.ex.length){S=Object.assign(def(),o);return 'base'}
+ if(o&&o.v===1&&Array.isArray(o.weeks)){if(!S.ex.length)throw new Error('Primero carga el archivo con tu histórico');for(const k of['g','par','weeks','log','cur','day'])if(o[k]!=null)S[k]=o[k];return 'merge'}throw new Error('La copia no es válida')}
+function backupName(){const d=new Date();return 'entreno-copia-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.json'}
+function download(){const b=new Blob([JSON.stringify(S)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=backupName();document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);S.lastBackup=Date.now();stamp('meta')}
+// ---------- timer
+function startTimer(sec){tEnd=Date.now()+sec*1000;const el=document.getElementById('timer');el.style.display='block';el.classList.remove('end');clearInterval(tmr);tick();tmr=setInterval(tick,250)}
+function tick(){const el=document.getElementById('timer'),r=Math.round((tEnd-Date.now())/1000);const a=Math.abs(r);document.getElementById('tt').textContent=(r<0?'+':'')+Math.floor(a/60)+':'+String(a%60).padStart(2,'0');
+ if(r<=0&&!el.classList.contains('end')){el.classList.add('end');try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}}
+document.getElementById('tplus').onclick=()=>{tEnd+=15000;tick()};
+document.getElementById('tskip').onclick=()=>{clearInterval(tmr);document.getElementById('timer').style.display='none'};
+// ---------- views
+function wkSelect(){const s=document.getElementById('wk'),ci=curIdx();s.innerHTML=W.map((w,i)=>`<option value="${w.key}" ${i===ci?'selected':''}>${esc(w.label)}${w.hist?' · Excel':''}</option>`).join('')}
+document.getElementById('wk').onchange=e=>{S.cur=e.target.value;stamp('meta');render()};
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{view=b.dataset.v;document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.toggle('on',x===b));render()});
+function ensureLog(w,id,p){S.log[w.key]=S.log[w.key]||{};let l=S.log[w.key][id];if(!l){l=S.log[w.key][id]={s:(p?p.sets:Array(par(id).series).fill([0,0])).map(([pp,r])=>({p:pp,r,rir:'',ok:false})),pain:false,txt:''}}return l}
+function hoy(){const i=curIdx(),w=W[i],d=S.day;const exs=EX.filter(e=>e.day===d);
+ let h=`<div class="days">${[1,2,3,4,5].map(n=>`<button data-d="${n}" class="${n===d?'on':''}">Día ${n}</button>`).join('')}</div>`;
+ h+=`<div class="wkinfo"><span class="pill ${w.type==='deload'?'g':''}">${esc(TYPES[w.type])}</span>`;
+ if(!w.hist&&!Object.keys(S.log[w.key]||{}).length)h+=`<label>Tipo <select id="wtype" style="min-height:40px;border-radius:8px">${['load','reentry','deload'].map(t=>`<option value="${t}" ${t===w.type?'selected':''}>${TYPES[t]}</option>`).join('')}</select></label>`;
+ if(w.type==='reentry')h+=`<span>Pesos al ${f1(S.g.reent)} % de tu última semana. Deja 2–3 reps en reserva.</span>`;
+ h+=`</div>`;
+ if(!w.hist)h+=`<p class="meta" style="margin:-4px 0 12px">Marca ✓ en cada serie hecha. Solo cuentan las series marcadas para calcular la semana siguiente.</p>`;
+ for(const e of exs){const p=w.hist?null:presc(i,e.id),pr=par(e.id);
+  h+=`<div class="card" data-id="${e.id}"><h3>${esc(e.name)}</h3><div class="meta">${esc(e.note)}</div>`;
+  const ln=w.hist?null:lastNote(i,e.id);if(ln)h+=`<div class="pain">${ln.pain?'Molestia':'Nota'} en ${esc(ln.w)}: ${esc(ln.txt||'sin detalle')}</div>`;
+  if(w.hist){const s=setsOf(i,e.id);h+=s.length?`<div class="pres">Hecho: ${kg(s[0][0])} kg × ${s.map(x=>x[1]).join(' / ')} · ${f1(E.ton(s))} kg</div>`:`<div class="meta">Sin datos</div>`;h+='</div>';continue}
+  if(!p){h+=`<div class="meta">Sin semana anterior: apunta pesos y reps.</div>`}else h+=`<div class="pres">${kg(p.sets[0][1]?p.sets[0][0]:0)} kg × ${p.sets.map(x=>x[1]).join(' / ')}${p.prog!=null?` · objetivo ${f1(p.tgt)} kg (${p.prog>0?'+':''}${f1(p.prog)} %)`:''}</div>`;
+  const l=S.log[w.key]?.[e.id];const rows=l?l.s:(p?p.sets.map(([pp,r])=>({p:pp,r,rir:'',ok:false})):Array(pr.series).fill(0).map(()=>({p:'',r:'',rir:'',ok:false})));
+  h+=`<div class="row h"><span>#</span><span>kg</span><span>reps</span><span>RIR</span><span></span></div>`;
+  h+=rows.map((s,k)=>`<div class="row" data-k="${k}"><span>${k+1}</span><input inputmode="decimal" data-f="p" value="${esc(s.p)}" aria-label="Peso serie ${k+1}"><input inputmode="numeric" data-f="r" value="${esc(s.r)}" aria-label="Reps serie ${k+1}"><select data-f="rir" aria-label="RIR serie ${k+1}"><option value="">–</option>${[0,1,2,3,4,5].map(v=>`<option ${String(s.rir)===String(v)?'selected':''}>${v}</option>`).join('')}</select><button class="ok ${s.ok?'on':''}" data-f="ok" aria-label="Serie hecha">✓</button></div>`).join('');
+  h+=`<div class="notes"><button class="chip ${l?.pain?'on':''}" data-f="pain">Molestia</button><input data-f="txt" placeholder="Nota breve (opcional)" value="${esc(l?.txt||'')}" aria-label="Nota"></div></div>`}
+ if(!w.hist&&i===W.length-1)h+=`<button class="btn g" id="next" style="width:100%">Cerrar semana y crear la siguiente</button>`;
+ h+=`<p class="meta" id="sync"></p>`;return h}
+function bindHoy(){const i=curIdx(),w=W[i];
+ document.querySelectorAll('.days button').forEach(b=>b.onclick=()=>{S.day=+b.dataset.d;stamp('meta');render();scrollTo(0,0)});
+ const wt=document.getElementById('wtype');if(wt)wt.onchange=()=>{S.weeks.find(x=>x.key===w.key).type=wt.value;W=weeks();stamp('meta');render()};
+ const nx=document.getElementById('next');if(nx)nx.onclick=()=>{const U=S.weeks;let c=0;for(let j=U.length-1;j>=0&&U[j].type!=='deload'&&U[j].type!=='reentry';j--)c++;
+  const t=U[U.length-1].type==='reentry'?'load':c>=3?'deload':'load';const key='n'+(Date.now()%1e9);U.push({key,type:t});S.cur=key;S.day=1;W=weeks();stamp('meta');render();scrollTo(0,0)};
+ if(w.hist)return;
+ document.querySelectorAll('.card').forEach(card=>{const id=card.dataset.id;const p=presc(i,id);
+  card.querySelectorAll('[data-f]').forEach(el=>{const f=el.dataset.f,k=+(el.closest('.row')?.dataset.k);
+   const ev=el.tagName==='BUTTON'?'click':el.tagName==='SELECT'?'change':'input';
+   el.addEventListener(ev,()=>{const l=ensureLog(w,id,p);
+    if(f==='pain'){l.pain=!l.pain;el.classList.toggle('on',l.pain)}
+    else if(f==='txt'){l.txt=el.value.slice(0,140)}
+    else if(f==='ok'){const s=l.s[k];s.ok=!s.ok;el.classList.toggle('on',s.ok);if(s.ok){if(k<l.s.length-1||true)startTimer(w.type==='deload'?S.g.drest:par(id).rest)}card.classList.toggle('done',l.s.every(x=>x.ok))}
+    else{const s=l.s[k];s[f]=f==='rir'?el.value:el.value.replace(',','.');
+     if(f==='p'&&k===0)l.s.forEach((x,j)=>{if(j>0&&!x.ok){x.p=s.p;const inp=card.querySelector(`.row[data-k="${j}"] [data-f=p]`);if(inp)inp.value=s.p}})}
+    stamp(w.key)})});
+  const l=S.log[w.key]?.[id];if(l&&l.s.every(x=>x.ok))card.classList.add('done')})}
+function prog(){const id=prog.id||EX[0].id;const pts=W.map((w,i)=>{const s=setsOf(i,id);return s.length?{l:w.label,t:w.type,rm:E.rm(s),ton:E.ton(s),s}:null}).filter(Boolean);
+ let h=`<label class="f" for="pex">Ejercicio</label><select id="pex" style="width:100%;min-height:44px;border-radius:10px;border:1px solid var(--b1);padding:8px;background:var(--b2)">${EX.map(e=>`<option value="${e.id}" ${e.id===id?'selected':''}>Día ${e.day} · ${esc(e.name)}</option>`).join('')}</select>`;
+ const L=pts.filter(p=>p.t!=='deload');if(L.length){const a=L[0],b=L[L.length-1];h+=`<div class="kpis"><div class="kpi"><b>${f1(b.rm)}</b><span>1RM estimado (kg)</span></div><div class="kpi"><b>${f1((b.rm/a.rm-1)*100)} %</b><span>desde el inicio</span></div><div class="kpi"><b>${kg(b.s[0][0])} kg</b><span>último peso</span></div></div>`}
+ h+=`<h3 style="font-size:15px;margin-top:8px">1RM estimado por semana</h3><svg id="ch" width="100%" height="190" role="img" aria-label="Evolución del 1RM"></svg><p class="meta">Marino: semanas de carga. Verde: descanso activo.</p>`;
+ h+=`<div class="scroll"><table><thead><tr><th>Semana</th><th>Series</th><th>Tonelaje</th><th>1RM</th></tr></thead><tbody>${pts.slice().reverse().map(p=>`<tr><td>${esc(p.l)}</td><td>${kg(p.s[0][0])} × ${p.s.map(x=>x[1]).join('/')}</td><td>${f1(p.ton)}</td><td>${f1(p.rm)}</td></tr>`).join('')}</tbody></table></div>`;
+ prog.pts=pts;return h}
+function drawChart(){const svg=document.getElementById('ch');if(!svg)return;const pts=prog.pts,w=svg.clientWidth||320,h=190,m={l:34,r:10,t:10,b:24};if(!pts.length){svg.innerHTML='';return}
+ const ys=pts.map(p=>p.rm),lo=Math.min(...ys)*.9,hiV=Math.max(...ys)*1.05,x=i=>m.l+(pts.length<2?0:i*(w-m.l-m.r)/(pts.length-1)),y=v=>m.t+(1-(v-lo)/(hiV-lo||1))*(h-m.t-m.b);
+ const L=pts.map((p,i)=>[i,p]).filter(([,p])=>p.t!=='deload');
+ let s=`<line x1="${m.l}" x2="${w-m.r}" y1="${h-m.b}" y2="${h-m.b}" stroke="var(--b1)"/>`;
+ [lo,(lo+hiV)/2,hiV].forEach(v=>s+=`<text x="2" y="${y(v)+4}">${Math.round(v)}</text>`);
+ s+=`<polyline fill="none" stroke="var(--ink)" stroke-width="2.5" points="${L.map(([i,p])=>x(i)+','+y(p.rm)).join(' ')}"/>`;
+ pts.forEach((p,i)=>s+=`<circle cx="${x(i)}" cy="${y(p.rm)}" r="4" fill="${p.t==='deload'?'#14A37F':'var(--ink)'}"/>`);
+ s+=`<text x="${m.l}" y="${h-6}">${esc(pts[0].l)}</text><text x="${w-m.r}" y="${h-6}" text-anchor="end">${esc(pts[pts.length-1].l)}</text>`;svg.innerHTML=s}
+function aj(){let h=`<h2 style="font-size:20px">Ajustes</h2><p class="meta">Valores por defecto del Excel. Cambia solo lo que necesites. El salto de cada máquina está estimado a partir de tu histórico: revísalo.</p>`;
+ h+=`<h3 style="font-size:16px;margin-top:14px">Generales</h3><div class="kpis">${[['dpct','% del 1RM en descanso activo'],['dcut','% de recorte de tonelaje en descanso activo'],['reent','% de peso en reentrada'],['drest','Descanso en descanso activo (s)']].map(([k,t])=>`<label class="set"><span class="meta">${t}</span><input data-g="${k}" inputmode="decimal" value="${S.g[k]}"></label>`).join('')}</div>`;
+ h+=`<h3 style="font-size:16px;margin-top:14px">Por ejercicio</h3><div class="scroll"><table><thead><tr><th>Ejercicio</th><th>%1RM</th><th>Series</th><th>Salto kg</th><th>Prog. mín %</th><th>Prog. máx %</th><th>Descanso s</th></tr></thead><tbody>`;
+ h+=EX.map(e=>{const p=par(e.id);return`<tr class="set" data-id="${e.id}"><td>D${e.day} · ${esc(e.name)}</td>${['pct','series','inc','pmin','pmax','rest'].map(k=>`<td><input style="width:64px" data-p="${k}" inputmode="decimal" value="${p[k]}" aria-label="${k}"></td>`).join('')}</tr>`}).join('')+`</tbody></table></div>`;
+ h+=`<h3 style="font-size:16px;margin-top:18px">Copia de seguridad</h3><p class="meta">Tus datos solo están en este móvil. Descarga una copia cada semana y guárdala en Drive o en tu correo.</p><button class="btn g" id="dl">Descargar copia</button>
+ <label class="f" for="fimp">Restaurar desde un archivo de copia</label><input type="file" id="fimp" accept=".json,application/json" style="min-height:44px"> <span id="impm" class="meta"></span>
+ <label class="f" for="imp">O pega una copia (por ejemplo, de la versión anterior)</label><textarea id="imp" placeholder="Pega aquí la copia"></textarea><button class="btn l" id="impb">Restaurar</button>`;
+ h+=`<details><summary>Correcciones hechas al importar el Excel (${D.fixes.length})</summary><p class="meta">Las 4ª series con decimales se han redondeado a reps enteras.</p><ul class="meta">${D.fixes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`;
+ h+=`<p class="meta" id="sync"></p>`;return h}
+function bindAj(){document.querySelectorAll('[data-g]').forEach(el=>el.oninput=()=>{const v=parseFloat(el.value.replace(',','.'));if(!isNaN(v)){S.g[el.dataset.g]=v;stamp('meta')}});
+ document.querySelectorAll('[data-p]').forEach(el=>el.oninput=()=>{const id=el.closest('tr').dataset.id,k=el.dataset.p,v=parseFloat(el.value.replace(',','.'));if(!isNaN(v)&&v>0){S.par[id]={...(S.par[id]||{}),[k]:k==='series'?Math.round(v):v};stamp('meta')}});
+ document.getElementById('dl').onclick=download;
+ const msg=x=>document.getElementById('impm').textContent=x;
+ document.getElementById('fimp').onchange=async e=>{try{importObj(JSON.parse(await e.target.files[0].text()));stamp('meta');msg('Restaurado');setTimeout(render,800)}catch(err){msg(err.message||'Archivo no válido')}};
+ document.getElementById('impb').onclick=()=>{try{importObj(JSON.parse(document.getElementById('imp').value));stamp('meta');msg('Restaurado');setTimeout(render,800)}catch(err){msg(err.message||'La copia no es válida')}}}
+function onboard(){return `<h2 style="font-size:22px;margin-top:6px">Bienvenido</h2><p>Esta app guarda todo en este móvil. Para empezar, carga tus datos.</p>
+<div class="card"><h3>1. Tu histórico</h3><p class="meta">Elige el archivo <b>mis-datos-entreno.json</b>.</p><input type="file" id="fbase" accept=".json,application/json" style="margin-top:8px;min-height:44px"></div>
+<div class="card"><h3>2. Lo que apuntaste en la versión anterior (opcional)</h3><p class="meta">En la app anterior: Ajustes → Copiar mis datos. Pégalo aquí.</p><textarea id="tprev" placeholder="Pega aquí la copia"></textarea><button class="btn l" id="bprev">Añadir</button></div>
+<p id="om" class="meta"></p>`}
+function bindOnboard(){const om=document.getElementById('om');
+ document.getElementById('fbase').onchange=async e=>{try{const o=JSON.parse(await e.target.files[0].text());importObj(o);if(!S.cur)S.cur=S.weeks[S.weeks.length-1].key;stamp('meta');om.textContent='Histórico cargado. Si tienes datos de la versión anterior, pégalos en el paso 2.';setTimeout(render,1200)}catch(err){om.textContent=err.message||'Archivo no válido'}};
+ document.getElementById('bprev').onclick=()=>{try{importObj(JSON.parse(document.getElementById('tprev').value));stamp('meta');render()}catch(err){om.textContent=err.message||'La copia no es válida'}}}
+function render(){W=weeks();const m=document.getElementById('main');if(!EX.length){document.getElementById('wk').innerHTML='';m.innerHTML=onboard();bindOnboard();return}wkSelect();
+ if(view==='hoy'){m.innerHTML=hoy();bindHoy()}else if(view==='prog'){m.innerHTML=prog();document.getElementById('pex').onchange=e=>{prog.id=e.target.value;render()};drawChart()}else{m.innerHTML=aj();bindAj()}
+ const lb=S.lastBackup;syncMsg('Guardado en este móvil'+(lb?' · última copia '+new Date(lb).toLocaleDateString('es-ES'):' · aún sin copia'))}
+const ro=new ResizeObserver(()=>drawChart());ro.observe(document.getElementById('main'));
+loadLS();if(!S.cur)S.cur=S.weeks[S.weeks.length-1].key;render();
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}</script>
+</body></html>
