@@ -90,7 +90,7 @@ E.presc=(W,setsOf,i,id,par,g)=>{
 </script>
 <script>{
 let D={ex:[],hist:[],fixes:[]},EX=[];const MULTI=['d1e1','d1e2','d1e3','d2e1','d2e2','d3e1','d3e2','d3e3','d4e1','d4e3'];
-const LS='entreno-fuerza-pwa';
+const LS='entreno-fuerza-pwa',VER='3';
 const def=()=>({v:2,ex:[],hist:[],fixes:[],ts:0,g:{dpct:50,dcut:50,reent:87.5,drest:90},par:{},weeks:[{key:'n1',type:'reentry'}],log:{},cur:null,day:1});
 let S=def(),view='hoy',dirty=new Set(),tmr=null,tEnd=0;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -193,11 +193,13 @@ function aj(){let h=`<h2 style="font-size:20px">Ajustes</h2><p class="meta">Valo
  h+=`<h3 style="font-size:16px;margin-top:18px">Copia de seguridad</h3><p class="meta">Tus datos solo están en este móvil. Descarga una copia cada semana y guárdala en Drive o en tu correo. La copia incluye tus fotos.</p><button class="btn g" id="dl">Descargar copia</button>
  <label class="f" for="fimp">Restaurar desde un archivo de copia</label><input type="file" id="fimp" accept=".json,application/json" style="min-height:44px"> <span id="impm" class="meta"></span>
  <label class="f" for="imp">O pega una copia (por ejemplo, de la versión anterior)</label><textarea id="imp" placeholder="Pega aquí la copia"></textarea><button class="btn l" id="impb">Restaurar</button>`;
+ h+=`<h3 style="font-size:16px;margin-top:18px">Actualizar la app</h3><p class="meta">Versión ${VER}. Tus datos y fotos no se borran.</p><button class="btn" id="upd">Buscar actualización</button> <span id="updm" class="meta"></span>`;
  h+=`<details><summary>Correcciones hechas al importar el Excel (${D.fixes.length})</summary><p class="meta">Las 4ª series con decimales se han redondeado a reps enteras.</p><ul class="meta">${D.fixes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`;
  h+=`<p class="meta" id="sync"></p>`;return h}
 function bindAj(){document.querySelectorAll('[data-g]').forEach(el=>el.oninput=()=>{const v=parseFloat(el.value.replace(',','.'));if(!isNaN(v)){S.g[el.dataset.g]=v;stamp('meta')}});
  document.querySelectorAll('[data-p]').forEach(el=>el.oninput=()=>{const id=el.closest('tr').dataset.id,k=el.dataset.p,v=parseFloat(el.value.replace(',','.'));if(!isNaN(v)&&v>0){S.par[id]={...(S.par[id]||{}),[k]:k==='series'?Math.round(v):v};stamp('meta')}});
  document.getElementById('dl').onclick=download;
+ document.getElementById('upd').onclick=async()=>{const m=document.getElementById('updm');m.textContent='Actualizando…';try{const r=await navigator.serviceWorker?.getRegistration();if(r)await r.update();const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()};
  const msg=x=>document.getElementById('impm').textContent=x;
  document.getElementById('fimp').onchange=async e=>{try{importObj(JSON.parse(await e.target.files[0].text()));stamp('meta');msg('Restaurado');setTimeout(render,800)}catch(err){msg(err.message||'Archivo no válido')}};
  document.getElementById('impb').onclick=()=>{try{importObj(JSON.parse(document.getElementById('imp').value));stamp('meta');msg('Restaurado');setTimeout(render,800)}catch(err){msg(err.message||'La copia no es válida')}}}
