@@ -97,15 +97,19 @@ nav.ftabs button.on{opacity:1;border-color:var(--acc)}
 .dc.now{outline:2px solid var(--ink);outline-offset:1px}.dc i{position:absolute;top:1px;right:4px;font-style:normal;font-size:11px}
 .legend{font-size:12px;color:var(--mut);display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.legend .dc{display:inline-block;width:14px;min-height:14px;height:14px;border-radius:4px}
 ul.miss{padding-left:18px;font-size:14px}.lnk{background:none;border:0;padding:4px 0;color:var(--sec);font-weight:600;text-decoration:underline;min-height:32px}
+.vbtn{background:none;border:1px solid var(--b1);border-radius:99px;min-height:40px;padding:0 14px;color:var(--sec);font-weight:600}
+#vov{position:fixed;inset:0;background:#000;z-index:50;display:flex;flex-direction:column}#vov[hidden]{display:none!important}
+#vov .vt{display:flex;gap:8px;align-items:center;padding:10px 12px;color:#fff}#vov .vt button{min-height:44px;border-radius:10px;border:1px solid #ffffff66;background:none;color:#fff;padding:0 14px;font-weight:600}
+#vov .vt a{color:#fff;margin-left:auto;font-size:14px}#vov iframe{flex:1;width:100%;border:0}
 </style></head><body>
 <div id="home"><div class="hm"><h1>Entreno</h1><p>¿Qué quieres hacer?</p>
 <button class="big" data-go="pesas"><b>Pesas</b><span>Entreno de fuerza por semanas y días</span></button>
 <button class="big f" data-go="fisio"><b>Fisio codo</b><span id="hmF">Ejercicios diarios de la fisio</span></button></div></div>
-<div id="appF" hidden><header><div class="top"><button class="back" data-go="home">‹ Inicio</button><h1>Fisio codo</h1></div>
+<div id="appF" hidden><header><div class="top"><button class="back" data-go="home">‹ Menú</button><h1>Fisio codo</h1></div>
 <nav class="ftabs"><button data-t="hoy" class="on">Día</button><button data-t="seg">Seguimiento</button><button data-t="pauta">Pauta</button></nav></header>
 <main id="fmain"></main></div>
 <div id="appP" hidden>
-<header><div class="top"><button class="back" data-go="home">‹ Inicio</button><h1>Pesas</h1><select id="wk" aria-label="Semana"></select></div>
+<header><div class="top"><button class="back" data-go="home">‹ Menú</button><h1>Pesas</h1><select id="wk" aria-label="Semana"></select></div>
 <nav class="tabs"><button data-v="hoy" class="on">Entreno</button><button data-v="prog">Progreso</button><button data-v="aj">Ajustes</button></nav></header>
 <main id="main"><p class="empty">Cargando…</p></main>
 <div id="ov"><img id="ovi" alt="Foto de la máquina"></div><div id="timer"><div class="in"><span>Descanso</span><b id="tt">0:00</b><button id="tplus">+15 s</button><button id="tskip">Cerrar</button></div></div>
@@ -132,7 +136,7 @@ E.presc=(W,setsOf,i,id,par,g)=>{
 </script>
 <script>{
 let D={ex:[],hist:[],fixes:[]},EX=[];const MULTI=['d1e1','d1e2','d1e3','d2e1','d2e2','d3e1','d3e2','d3e3','d4e1','d4e3'];
-const LS='entreno-fuerza-pwa',VER='4';
+const LS='entreno-fuerza-pwa',VER='5';
 const def=()=>({v:2,ex:[],hist:[],fixes:[],ts:0,g:{dpct:50,dcut:50,reent:87.5,drest:90},par:{},weeks:[{key:'n1',type:'reentry'}],log:{},cur:null,day:1});
 let S=def(),view='hoy',dirty=new Set(),tmr=null,tEnd=0;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -325,15 +329,25 @@ function save(){F.ts=Date.now();lsSave();clearTimeout(save.t);save.t=setTimeout(
 window.FIS={attach(db,uid,remote){fdb=db;fuid=uid;if(remote&&remote.v===1&&remote.ts>(F.ts||0)){F=Object.assign(defF(),JSON.parse(JSON.stringify(remote)));lsSave();if(mode==='fisio')renderF();homeInfo()}else if(F.ts&&(!remote||F.ts>remote.ts))push()}};
 // ---- navegación
 const $=id=>document.getElementById(id);
-function go(m){mode=m;$('home').hidden=m!=='home';$('appP').hidden=m!=='pesas';$('appF').hidden=m!=='fisio';
- if(m==='fisio'){fview='hoy';fday=today();renderF()}if(m==='home')homeInfo();scrollTo(0,0)}
+function show(m){mode=m;$('home').hidden=m!=='home';$('appP').hidden=m!=='pesas';$('appF').hidden=m!=='fisio';if(m==='home')homeInfo()}
+function go(m){if(m==='home'){if(history.state&&history.state.m&&history.state.m!=='home')history.back();else{show('home');saveUI()}return}
+ history.pushState({m},'');show(m);if(m==='fisio'){fview='hoy';fday=today();renderF()}scrollTo(0,0);saveUI()}
+const vov=document.createElement('div');vov.id='vov';vov.hidden=true;vov.innerHTML='<div class="vt"><button id="vclose">‹ Volver</button><a id="vyt" target="_blank" rel="noopener">Abrir en YouTube</a></div><iframe id="vif" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="Vídeo del ejercicio"></iframe>';document.body.appendChild(vov);
+function openVid(id){$('vif').src='https://www.youtube.com/embed/'+id+'?autoplay=1&rel=0&playsinline=1';$('vyt').href=YT(id);vov.hidden=false;history.pushState({m:mode,v:id},'');saveUI()}
+function closeVid(){vov.hidden=true;$('vif').src='about:blank'}
+$('vclose').addEventListener('click',()=>{if(history.state&&history.state.v)history.back();else closeVid()});
+addEventListener('popstate',e=>{const s=e.state||{m:'home'};if(!vov.hidden&&!s.v){closeVid();if(s.m===mode){saveUI();return}}if(s.m!==mode){show(s.m||'home');if(s.m==='fisio')renderF();scrollTo(0,0)}saveUI()});
+const LUI='entreno-ui';
+function saveUI(){try{localStorage.setItem(LUI,JSON.stringify({m:mode,fv:fview,fd:fday,op:[...document.querySelectorAll('#fmain details[open]')].map(d=>d.dataset.d),y:scrollY,t:Date.now()}))}catch(e){}}
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveUI()});addEventListener('pagehide',saveUI);
+let st0;addEventListener('scroll',()=>{clearTimeout(st0);st0=setTimeout(saveUI,400)},{passive:true});
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
 function homeInfo(){const t=today(),el=$('hmF');if(!el)return;if(diff(t,START)<0){el.textContent='Empieza el lunes 21/12. Ejercicios diarios con check.';return}
  const s=status(t);el.textContent=`Hoy, semana ${week(t)}: ${s.n} de ${s.r.length} hechos${s.st==='full'?' ✓':''}`}
-document.querySelectorAll('nav.ftabs button').forEach(b=>b.addEventListener('click',()=>{fview=b.dataset.t;if(fview==='hoy'&&!fday)fday=today();renderF();scrollTo(0,0)}));
+document.querySelectorAll('nav.ftabs button').forEach(b=>b.addEventListener('click',()=>{fview=b.dataset.t;if(fview==='hoy'&&!fday)fday=today();renderF();scrollTo(0,0);saveUI()}));
 // ---- vista Día
 function card(f,on,dis,dose){return `<div class="fcard ${on?'on':''}" data-card="${f.id}"><div class="fhd"><button class="chk ${on?'on':''}" data-chk="${f.id}" ${dis?'disabled':''} aria-pressed="${on}" aria-label="Hecho: ${esc(f.name)}">✓</button><div><h3>${esc(f.name)}</h3><div class="dose">${esc(dose||f.dose)}</div></div></div>
-<details><summary>Cómo se hace</summary><ol>${f.how.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${f.v?`<p class="vid"><a href="${YT(f.v)}" target="_blank" rel="noopener">▶ Ver vídeo</a> <span class="meta">${esc(f.vl)}</span></p>`:''}</details></div>`}
+<details data-d="${f.id}"><summary>Cómo se hace</summary><ol>${f.how.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${f.v?`<p class="vid"><button class="vbtn" data-vid="${f.v}">▶ Ver vídeo</button> <span class="meta">${esc(f.vl)}</span></p>`:''}</details></div>`}
 function vHoy(){const s=fday,t=today(),d=diff(s,START),w=week(s),fut=s>t,st=status(s),done=F.done[s]||{};
  let h=`<div class="fnav"><button data-nav="-1" aria-label="Día anterior">‹</button><div><b>${esc(fLong(s))}</b><span>${d<0?'Antes del inicio':'Semana '+w+(w<=12?' de 12':' · después de las 12 semanas')}${s===t?' · hoy':''}</span></div><button data-nav="1" aria-label="Día siguiente">›</button></div>`;
  if(s!==t)h+=`<button class="btn l fw" data-nav="0">Volver a hoy</button>`;
@@ -355,7 +369,7 @@ function vHoy(){const s=fday,t=today(),d=diff(s,START),w=week(s),fut=s>t,st=stat
   <label class="f" for="fnote">Nota (opcional)</label><input id="fnote" class="fin" maxlength="200" placeholder="Ej.: molestia al bajar en el excéntrico" value="${esc(F.note[s]||'')}">`}
  return h+`<p class="meta" id="fsync"></p>`}
 function bindHoyF(){const s=fday;
- document.querySelectorAll('[data-nav]').forEach(b=>b.addEventListener('click',()=>{const n=+b.dataset.nav;fday=n?addD(fday,n):today();renderF()}));
+ document.querySelectorAll('[data-nav]').forEach(b=>b.addEventListener('click',()=>{const n=+b.dataset.nav;fday=n?addD(fday,n):today();renderF();saveUI()}));
  document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>{fday=b.dataset.goto;renderF()}));
  const upd=()=>{const st=status(s);$('fcnt').textContent=`${st.n} de ${st.r.length} hechos`;$('fbar').style.width=Math.round(st.n/st.r.length*100)+'%'};
  const setChk=(id,on)=>{const b=document.querySelector(`[data-chk="${id}"]`);if(!b)return;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.closest('.fcard').classList.toggle('on',on)};
@@ -395,9 +409,15 @@ function vPauta(){return `<h2 class="gh" style="margin-top:0">Pauta de la fisio<
 <label class="f" for="fimp">Restaurar desde una copia</label><textarea id="fimp" placeholder="Pega aquí la copia"></textarea><button class="btn l" id="fimpb">Restaurar</button> <span id="fimpm" class="meta"></span><p class="meta" id="fsync"></p>`}
 function bindPauta(){$('fexp').addEventListener('click',()=>{navigator.clipboard.writeText(JSON.stringify(F)).then(()=>$('fexpm').textContent='Copiado').catch(()=>{$('fimp').value=JSON.stringify(F);$('fexpm').textContent='No se pudo copiar: los tienes en el cuadro de abajo'})});
  $('fimpb').addEventListener('click',()=>{try{const o=JSON.parse($('fimp').value);if(!o||o.v!==1||typeof o.done!=='object')throw 0;F=Object.assign(defF(),o);save();$('fimpm').textContent='Restaurado'}catch(e){$('fimpm').textContent='La copia no es válida'}})}
-function renderF(){document.querySelectorAll('nav.ftabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===fview));const m=$('fmain');
+function renderF(){setTimeout(()=>{document.querySelectorAll('#fmain details').forEach(d=>d.addEventListener('toggle',saveUI));document.querySelectorAll('#fmain [data-vid]').forEach(b=>b.addEventListener('click',()=>openVid(b.dataset.vid)))},0);document.querySelectorAll('nav.ftabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===fview));const m=$('fmain');
  if(fview==='hoy'){m.innerHTML=vHoy();bindHoyF()}else if(fview==='seg'){m.innerHTML=vSeg();bindSeg()}else{m.innerHTML=vPauta();bindPauta()}
  fmsg(fdb?'Guardado en tu cuenta':'Guardado en este móvil')}
+history.replaceState({m:'home'},'');
+(()=>{let u=null;try{u=JSON.parse(localStorage.getItem(LUI))}catch(e){}
+ if(!u||!u.m||u.m==='home'||Date.now()-u.t>30*60*1000){show('home');return}
+ history.pushState({m:u.m},'');show(u.m);
+ if(u.m==='fisio'){fview=u.fv||'hoy';fday=u.fd||today();renderF();setTimeout(()=>{(u.op||[]).forEach(id=>{const d=document.querySelector(`#fmain details[data-d="${id}"]`);if(d)d.open=true});scrollTo(0,u.y||0)},50)}
+ else setTimeout(()=>scrollTo(0,u.y||0),300)})();
 homeInfo();
 }
 </script>
