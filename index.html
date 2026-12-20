@@ -71,6 +71,8 @@ header .top h1{flex:1}
 #home h1{font-size:30px}#home p{opacity:.85;margin:6px 0 22px;font-size:18px}
 .big{display:block;width:100%;text-align:left;border:0;border-radius:18px;padding:20px 18px;margin-bottom:14px;background:var(--bg);color:var(--ink);min-height:96px}
 .big b{display:block;font:700 22px "Plus Jakarta Sans",sans-serif}.big span{display:block;font-size:15px;color:var(--sec);margin-top:4px}
+#appA header{padding-bottom:14px}
+.big.s{background:transparent;color:var(--bg);border:1px solid #ffffff55;min-height:0;padding:14px 18px}.big.s b{font-size:18px}.big.s span{color:var(--bg);opacity:.8}
 .big.f{background:var(--acc);color:#fff}.big.f span{color:#fff;opacity:.9}
 nav.ftabs{display:flex;gap:4px;max-width:720px;margin:10px auto 0}
 nav.ftabs button{flex:1;background:none;border:0;border-bottom:3px solid transparent;padding:10px 6px;min-height:44px;color:inherit;opacity:.75;font-weight:600}
@@ -104,7 +106,9 @@ ul.miss{padding-left:18px;font-size:14px}.lnk{background:none;border:0;padding:4
 </style></head><body>
 <div id="home"><div class="hm"><h1>Entreno</h1><p>¿Qué quieres hacer?</p>
 <button class="big" data-go="pesas"><b>Pesas</b><span>Entreno de fuerza por semanas y días</span></button>
-<button class="big f" data-go="fisio"><b>Fisio codo</b><span id="hmF">Ejercicios diarios de la fisio</span></button></div></div>
+<button class="big f" data-go="fisio"><b>Fisio codo</b><span id="hmF">Ejercicios diarios de la fisio</span></button>
+<button class="big s" data-go="ajustes"><b>⚙ Ajustes generales</b><span>Copia de seguridad y actualizar la app</span></button></div></div>
+<div id="appA" hidden><header><div class="top"><button class="back" data-go="home">‹ Menú</button><h1>Ajustes generales</h1></div></header><main id="amain"></main></div>
 <div id="appF" hidden><header><div class="top"><button class="back" data-go="home">‹ Menú</button><h1>Fisio codo</h1></div>
 <nav class="ftabs"><button data-t="hoy" class="on">Día</button><button data-t="seg">Seguimiento</button><button data-t="pauta">Pauta</button></nav></header>
 <main id="fmain"></main></div>
@@ -136,7 +140,7 @@ E.presc=(W,setsOf,i,id,par,g)=>{
 </script>
 <script>{
 let D={ex:[],hist:[],fixes:[]},EX=[];const MULTI=['d1e1','d1e2','d1e3','d2e1','d2e2','d3e1','d3e2','d3e3','d4e1','d4e3'];
-const LS='entreno-fuerza-pwa',VER='5';
+const LS='entreno-fuerza-pwa',VER='6';
 const def=()=>({v:2,ex:[],hist:[],fixes:[],ts:0,g:{dpct:50,dcut:50,reent:87.5,drest:90},par:{},weeks:[{key:'n1',type:'reentry'}],log:{},cur:null,day:1});
 let S=def(),view='hoy',dirty=new Set(),tmr=null,tEnd=0;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -163,11 +167,11 @@ function curIdx(){let i=W.findIndex(w=>w.key===S.cur);if(i<0)i=W.length-1;return
 function stamp(k){S.ts=Date.now();try{localStorage.setItem(LS,JSON.stringify(S));syncMsg('Guardado en este móvil')}catch(e){syncMsg('No se pudo guardar: haz una copia en Ajustes')}}
 function syncMsg(t){const el=document.getElementById('sync');if(el)el.textContent=t}
 function loadLS(){try{const t=localStorage.getItem(LS);if(t){const o=JSON.parse(t);if(o&&o.v===2)S=Object.assign(def(),o)}}catch(e){}}
-function importObj(o){if(o&&o.fotos&&typeof o.fotos==='object'){for(const k in o.fotos)if(typeof o.fotos[k]==='string'&&o.fotos[k].startsWith('data:image/')){PH[k]=o.fotos[k];idbPut(k,o.fotos[k])}delete o.fotos}
+function importObj(o){if(o&&o.fisio){window.FIS&&FIS.put(o.fisio);delete o.fisio;if(o.v==null)return 'fisio'}if(o&&o.fotos&&typeof o.fotos==='object'){for(const k in o.fotos)if(typeof o.fotos[k]==='string'&&o.fotos[k].startsWith('data:image/')){PH[k]=o.fotos[k];idbPut(k,o.fotos[k])}delete o.fotos}
  if(o&&o.v===2&&Array.isArray(o.ex)&&o.ex.length){S=Object.assign(def(),o);return 'base'}
  if(o&&o.v===1&&Array.isArray(o.weeks)){if(!S.ex.length)throw new Error('Primero carga el archivo con tu histórico');for(const k of['g','par','weeks','log','cur','day'])if(o[k]!=null)S[k]=o[k];return 'merge'}throw new Error('La copia no es válida')}
 function backupName(){const d=new Date();return 'entreno-copia-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.json'}
-function download(){const b=new Blob([JSON.stringify({...S,fotos:PH})],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=backupName();document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);S.lastBackup=Date.now();stamp('meta')}
+function download(){const b=new Blob([JSON.stringify({...S,fotos:PH,fisio:window.FIS&&FIS.get()})],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=backupName();document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);S.lastBackup=Date.now();stamp('meta')}
 // ---------- timer
 function startTimer(sec){tEnd=Date.now()+sec*1000;const el=document.getElementById('timer');el.style.display='block';el.classList.remove('end');clearInterval(tmr);tick();tmr=setInterval(tick,250)}
 function tick(){const el=document.getElementById('timer'),r=Math.round((tEnd-Date.now())/1000);const a=Math.abs(r);document.getElementById('tt').textContent=(r<0?'+':'')+Math.floor(a/60)+':'+String(a%60).padStart(2,'0');
@@ -236,19 +240,12 @@ function aj(){let h=`<h2 style="font-size:20px">Ajustes</h2><p class="meta">Valo
  h+=`<h3 style="font-size:16px;margin-top:14px">Generales</h3><div class="kpis">${[['dpct','% del 1RM en descanso activo'],['dcut','% de recorte de tonelaje en descanso activo'],['reent','% de peso en reentrada'],['drest','Descanso en descanso activo (s)']].map(([k,t])=>`<label class="set"><span class="meta">${t}</span><input data-g="${k}" inputmode="decimal" value="${S.g[k]}"></label>`).join('')}</div>`;
  h+=`<h3 style="font-size:16px;margin-top:14px">Por ejercicio</h3><div class="scroll"><table><thead><tr><th>Ejercicio</th><th>%1RM</th><th>Series</th><th>Salto kg</th><th>Prog. mín %</th><th>Prog. máx %</th><th>Descanso s</th></tr></thead><tbody>`;
  h+=EX.map(e=>{const p=par(e.id);return`<tr class="set" data-id="${e.id}"><td>D${e.day} · ${esc(e.name)}</td>${['pct','series','inc','pmin','pmax','rest'].map(k=>`<td><input style="width:64px" data-p="${k}" inputmode="decimal" value="${p[k]}" aria-label="${k}"></td>`).join('')}</tr>`}).join('')+`</tbody></table></div>`;
- h+=`<h3 style="font-size:16px;margin-top:18px">Copia de seguridad</h3><p class="meta">Tus datos solo están en este móvil. Descarga una copia cada semana y guárdala en Drive o en tu correo. La copia incluye tus fotos.</p><button class="btn g" id="dl">Descargar copia</button>
- <label class="f" for="fimp">Restaurar desde un archivo de copia</label><input type="file" id="fimp" accept=".json,application/json" style="min-height:44px"> <span id="impm" class="meta"></span>
- <label class="f" for="imp">O pega una copia (por ejemplo, de la versión anterior)</label><textarea id="imp" placeholder="Pega aquí la copia"></textarea><button class="btn l" id="impb">Restaurar</button>`;
- h+=`<h3 style="font-size:16px;margin-top:18px">Actualizar la app</h3><p class="meta">Versión ${VER}. Tus datos y fotos no se borran.</p><button class="btn" id="upd">Buscar actualización</button> <span id="updm" class="meta"></span>`;
+ h+=`<p class="meta" style="margin-top:18px">La copia de seguridad y «Buscar actualización» están en el menú principal, en Ajustes generales.</p>`;
  h+=`<details><summary>Correcciones hechas al importar el Excel (${D.fixes.length})</summary><p class="meta">Las 4ª series con decimales se han redondeado a reps enteras.</p><ul class="meta">${D.fixes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`;
  h+=`<p class="meta" id="sync"></p>`;return h}
 function bindAj(){document.querySelectorAll('[data-g]').forEach(el=>el.oninput=()=>{const v=parseFloat(el.value.replace(',','.'));if(!isNaN(v)){S.g[el.dataset.g]=v;stamp('meta')}});
  document.querySelectorAll('[data-p]').forEach(el=>el.oninput=()=>{const id=el.closest('tr').dataset.id,k=el.dataset.p,v=parseFloat(el.value.replace(',','.'));if(!isNaN(v)&&v>0){S.par[id]={...(S.par[id]||{}),[k]:k==='series'?Math.round(v):v};stamp('meta')}});
- document.getElementById('dl').onclick=download;
- document.getElementById('upd').onclick=async()=>{const m=document.getElementById('updm');m.textContent='Actualizando…';try{const r=await navigator.serviceWorker?.getRegistration();if(r)await r.update();const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()};
- const msg=x=>document.getElementById('impm').textContent=x;
- document.getElementById('fimp').onchange=async e=>{try{importObj(JSON.parse(await e.target.files[0].text()));stamp('meta');msg('Restaurado');setTimeout(render,800)}catch(err){msg(err.message||'Archivo no válido')}};
- document.getElementById('impb').onclick=()=>{try{importObj(JSON.parse(document.getElementById('imp').value));stamp('meta');msg('Restaurado');setTimeout(render,800)}catch(err){msg(err.message||'La copia no es válida')}}}
+}
 function onboard(){return `<h2 style="font-size:22px;margin-top:6px">Bienvenido</h2><p>Esta app guarda todo en este móvil. Para empezar, carga tus datos.</p>
 <div class="card"><h3>1. Tu histórico</h3><p class="meta">Elige el archivo <b>mis-datos-entreno.json</b>.</p><input type="file" id="fbase" accept=".json,application/json" style="margin-top:8px;min-height:44px"></div>
 <div class="card"><h3>2. Lo que apuntaste en la versión anterior (opcional)</h3><p class="meta">En la app anterior: Ajustes → Copiar mis datos. Pégalo aquí.</p><textarea id="tprev" placeholder="Pega aquí la copia"></textarea><button class="btn l" id="bprev">Añadir</button></div>
@@ -263,6 +260,7 @@ const ro=new ResizeObserver(()=>drawChart());ro.observe(document.getElementById(
 loadLS();if(!S.cur)S.cur=S.weeks[S.weeks.length-1].key;render();idbOpen().then(idbAll).then(()=>{if(Object.keys(PH).length)render()});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+window.PES={download,importObj,ver:VER,save:()=>stamp('meta'),render};
 }</script>
 <script>{
 const START='2026-12-21';
@@ -326,10 +324,10 @@ function fmsg(t){const el=document.getElementById('fsync');if(el)el.textContent=
 function lsSave(){try{localStorage.setItem(LSF,JSON.stringify(F))}catch(e){}}
 async function push(){if(!fdb||!fuid){fmsg('Guardado en este móvil');return}try{await fdb.doc(`data/users/${fuid}/fisio`).set(JSON.parse(JSON.stringify(F)));fmsg('Guardado en tu cuenta')}catch(e){fmsg('Sin conexión: guardado en el dispositivo')}}
 function save(){F.ts=Date.now();lsSave();clearTimeout(save.t);save.t=setTimeout(push,800)}
-window.FIS={attach(db,uid,remote){fdb=db;fuid=uid;if(remote&&remote.v===1&&remote.ts>(F.ts||0)){F=Object.assign(defF(),JSON.parse(JSON.stringify(remote)));lsSave();if(mode==='fisio')renderF();homeInfo()}else if(F.ts&&(!remote||F.ts>remote.ts))push()}};
+window.FIS={get:()=>JSON.parse(JSON.stringify(F)),put(o){if(o&&o.v===1&&typeof o.done==='object'){F=Object.assign(defF(),o);save();homeInfo()}},attach(db,uid,remote){fdb=db;fuid=uid;if(remote&&remote.v===1&&remote.ts>(F.ts||0)){F=Object.assign(defF(),JSON.parse(JSON.stringify(remote)));lsSave();if(mode==='fisio')renderF();homeInfo()}else if(F.ts&&(!remote||F.ts>remote.ts))push()}};
 // ---- navegación
 const $=id=>document.getElementById(id);
-function show(m){mode=m;$('home').hidden=m!=='home';$('appP').hidden=m!=='pesas';$('appF').hidden=m!=='fisio';if(m==='home')homeInfo()}
+function show(m){mode=m;$('home').hidden=m!=='home';$('appP').hidden=m!=='pesas';$('appF').hidden=m!=='fisio';$('appA').hidden=m!=='ajustes';if(m==='ajustes')renderA();if(m==='home')homeInfo()}
 function go(m){if(m==='home'){if(history.state&&history.state.m&&history.state.m!=='home')history.back();else{show('home');saveUI()}return}
  history.pushState({m},'');show(m);if(m==='fisio'){fview='hoy';fday=today();renderF()}scrollTo(0,0);saveUI()}
 const vov=document.createElement('div');vov.id='vov';vov.hidden=true;vov.innerHTML='<div class="vt"><button id="vclose">‹ Volver</button><a id="vyt" target="_blank" rel="noopener">Abrir en YouTube</a></div><iframe id="vif" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="Vídeo del ejercicio"></iframe>';document.body.appendChild(vov);
@@ -404,11 +402,18 @@ function vPauta(){return `<h2 class="gh" style="margin-top:0">Pauta de la fisio<
 <h3 class="ph">Desde la semana 3 (lunes ${fShort(addD(START,14)).slice(4)})</h3><ul><li><b>Estiramiento de extensores de muñeca</b>: 3 × 30 s, antes y/o después de la fuerza.</li></ul>
 <h3 class="ph">Desde la semana 5 (lunes ${fShort(addD(START,28)).slice(4)})</h3><ul><li><b>Prensión con pelota blanda</b>: 3 × 10, apretando 5 s cada una.</li></ul>
 <p class="meta">Cada ejercicio tiene su explicación en la pestaña Día, en «Cómo se hace». Solo llevan vídeo los ejercicios con un vídeo revisado que coincide con la pauta. Los dos HSR y la pelota van solo con la explicación.</p>
-<h3 class="ph">Copia de seguridad</h3><p class="meta">Los checks se guardan solo en este móvil. Si quieres una copia aparte:</p>
-<button class="btn" id="fexp">Copiar datos de la fisio</button> <span id="fexpm" class="meta"></span>
-<label class="f" for="fimp">Restaurar desde una copia</label><textarea id="fimp" placeholder="Pega aquí la copia"></textarea><button class="btn l" id="fimpb">Restaurar</button> <span id="fimpm" class="meta"></span><p class="meta" id="fsync"></p>`}
-function bindPauta(){$('fexp').addEventListener('click',()=>{navigator.clipboard.writeText(JSON.stringify(F)).then(()=>$('fexpm').textContent='Copiado').catch(()=>{$('fimp').value=JSON.stringify(F);$('fexpm').textContent='No se pudo copiar: los tienes en el cuadro de abajo'})});
- $('fimpb').addEventListener('click',()=>{try{const o=JSON.parse($('fimp').value);if(!o||o.v!==1||typeof o.done!=='object')throw 0;F=Object.assign(defF(),o);save();$('fimpm').textContent='Restaurado'}catch(e){$('fimpm').textContent='La copia no es válida'}})}
+<p class="meta" id="fsync"></p>`}
+function bindPauta(){}
+function renderA(){const v=window.PES?PES.ver:'?';$('amain').innerHTML=`<h2 class="gh" style="margin-top:0">Actualizar la app</h2><p class="meta">Versión ${esc(v)}. Tus datos y fotos no se borran.</p><button class="btn" id="aupd">Buscar actualización</button> <span id="aupdm" class="meta"></span>
+<h2 class="gh">Copia de seguridad</h2><p class="meta">Todos tus datos están solo en este móvil. La copia guarda en un archivo las pesas (con las fotos) y los checks de la fisio. Descárgala cada semana y guárdala en Drive o en tu correo.</p><button class="btn g" id="adl">Descargar copia</button>
+<label class="f" for="afimp">Restaurar desde un archivo de copia</label><input type="file" id="afimp" accept=".json,application/json" style="min-height:44px"> <span id="aimpm" class="meta"></span>
+<label class="f" for="aimp">O pega una copia (por ejemplo, de una versión anterior)</label><textarea id="aimp" placeholder="Pega aquí la copia"></textarea><button class="btn l" id="aimpb">Restaurar</button>`;
+ $('aupd').addEventListener('click',async()=>{$('aupdm').textContent='Actualizando…';saveUI();try{const r=await navigator.serviceWorker?.getRegistration();if(r)await r.update();const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()});
+ $('adl').addEventListener('click',()=>{if(window.PES)PES.download()});
+ const msg=x=>$('aimpm').textContent=x;
+ const imp=o=>{const r=PES.importObj(o);if(r!=='fisio')PES.save();PES.render();homeInfo();msg('Restaurado')};
+ $('afimp').addEventListener('change',async e=>{try{imp(JSON.parse(await e.target.files[0].text()))}catch(err){msg(err.message||'Archivo no válido')}});
+ $('aimpb').addEventListener('click',()=>{try{imp(JSON.parse($('aimp').value))}catch(err){msg(err.message||'La copia no es válida')}})}
 function renderF(){setTimeout(()=>{document.querySelectorAll('#fmain details').forEach(d=>d.addEventListener('toggle',saveUI));document.querySelectorAll('#fmain [data-vid]').forEach(b=>b.addEventListener('click',()=>openVid(b.dataset.vid)))},0);document.querySelectorAll('nav.ftabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===fview));const m=$('fmain');
  if(fview==='hoy'){m.innerHTML=vHoy();bindHoyF()}else if(fview==='seg'){m.innerHTML=vSeg();bindSeg()}else{m.innerHTML=vPauta();bindPauta()}
  fmsg(fdb?'Guardado en tu cuenta':'Guardado en este móvil')}
