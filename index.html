@@ -63,11 +63,53 @@ svg text{fill:var(--mut);font-size:11px}
 details{margin-top:14px}
 .media{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center}.media a,.media label{display:inline-flex;align-items:center;min-height:40px;border-radius:99px;border:1px solid var(--b1);padding:0 12px;font-size:14px;color:var(--sec);text-decoration:none;cursor:pointer}.media input{display:none}.thumb{width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--b1);cursor:pointer}
 #ov{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:20}#ov img{max-width:100%;max-height:100%}summary{cursor:pointer;font-weight:600;min-height:32px}
+[hidden]{display:none!important}
+.back{background:none;border:1px solid #ffffff55;border-radius:10px;color:inherit;min-height:44px;padding:0 12px;font-weight:600;white-space:nowrap}
+header .top h1{flex:1}
+#home{min-height:100vh;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px 16px}
+#home .hm{width:100%;max-width:520px}
+#home h1{font-size:30px}#home p{opacity:.85;margin:6px 0 22px;font-size:18px}
+.big{display:block;width:100%;text-align:left;border:0;border-radius:18px;padding:20px 18px;margin-bottom:14px;background:var(--bg);color:var(--ink);min-height:96px}
+.big b{display:block;font:700 22px "Plus Jakarta Sans",sans-serif}.big span{display:block;font-size:15px;color:var(--sec);margin-top:4px}
+.big.f{background:var(--acc);color:#fff}.big.f span{color:#fff;opacity:.9}
+nav.ftabs{display:flex;gap:4px;max-width:720px;margin:10px auto 0}
+nav.ftabs button{flex:1;background:none;border:0;border-bottom:3px solid transparent;padding:10px 6px;min-height:44px;color:inherit;opacity:.75;font-weight:600}
+nav.ftabs button.on{opacity:1;border-color:var(--acc)}
+.fnav{display:flex;align-items:center;gap:8px;margin-bottom:10px}.fnav>div{flex:1;text-align:center}.fnav b{display:block;font-size:16px}.fnav span{font-size:13px;color:var(--mut)}
+.fnav button{min-width:48px;min-height:48px;border-radius:12px;border:1px solid var(--b1);background:var(--b2);font-size:24px;line-height:1}
+.fw{width:100%;margin-bottom:10px}
+.rule{background:var(--accl);color:var(--sec);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600;margin:8px 0 12px}
+.info{background:var(--b2);border:1px solid var(--b1);border-radius:12px;padding:10px 12px;font-size:14px;margin:0 0 10px}
+.prog{display:flex;align-items:center;gap:10px;margin-bottom:6px;font-size:14px;font-weight:600}.bar{flex:1;height:10px;border-radius:99px;background:var(--b1);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);transition:width .2s}
+.gh{font-size:17px;margin:18px 0 8px}.gh2{margin-top:14px}.ph{font-size:16px;margin:16px 0 6px}
+.fcard{border:1px solid var(--b1);border-radius:14px;padding:12px;margin-bottom:10px}.fcard.on{border-color:var(--acc);background:var(--accl)}
+.fhd{display:flex;gap:12px;align-items:flex-start}.fhd h3{font-size:16px;line-height:1.25}
+.dose{font-size:14px;color:var(--sec);font-weight:600;margin-top:3px}
+.chk{flex:none;width:48px;height:48px;border-radius:12px;border:2px solid var(--b1);background:var(--bg);font-size:22px;color:transparent}
+.chk.on{background:var(--acc);border-color:var(--acc);color:#fff}.chk:disabled{opacity:.4;cursor:not-allowed}
+.fcard details{margin-top:8px}.fcard ol{margin:6px 0;padding-left:22px;font-size:15px}.fcard li{margin-bottom:3px}
+.vid{margin:6px 0;font-size:15px}.vid a{color:var(--sec);font-weight:600}
+.fin{width:100%;min-height:44px;border:1px solid var(--b1);border-radius:10px;padding:6px 10px;background:var(--b2);font-size:16px}
+.pain2{color:var(--err);font-size:14px;margin-top:4px;font-weight:600}
+.cal{display:grid;grid-template-columns:34px repeat(7,minmax(0,1fr));gap:4px;margin-top:12px;align-items:center}.cal>b{text-align:center;font-size:12px;color:var(--mut)}.wl{font-size:12px;color:var(--mut)}
+.dc{position:relative;min-height:40px;border-radius:8px;border:1px solid transparent;font-size:14px;font-weight:600;background:var(--b2);color:var(--ink);padding:0}
+.dc.full{background:var(--acc);color:#fff}.dc.part{background:#F2C14E;color:#0B2545}.dc.miss{background:light-dark(#F6D5D2,#4a2220);color:var(--err)}.dc.fut{background:var(--b2);color:var(--mut)}.dc.tod{background:var(--bg);border-color:var(--ink)}
+.dc.now{outline:2px solid var(--ink);outline-offset:1px}.dc i{position:absolute;top:1px;right:4px;font-style:normal;font-size:11px}
+.legend{font-size:12px;color:var(--mut);display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.legend .dc{display:inline-block;width:14px;min-height:14px;height:14px;border-radius:4px}
+ul.miss{padding-left:18px;font-size:14px}.lnk{background:none;border:0;padding:4px 0;color:var(--sec);font-weight:600;text-decoration:underline;min-height:32px}
 </style></head><body>
-<header><div class="top"><h1>Entreno de fuerza</h1><select id="wk" aria-label="Semana"></select></div>
+<div id="home"><div class="hm"><h1>Entreno</h1><p>¿Qué quieres hacer?</p>
+<button class="big" data-go="pesas"><b>Pesas</b><span>Entreno de fuerza por semanas y días</span></button>
+<button class="big f" data-go="fisio"><b>Fisio codo</b><span id="hmF">Ejercicios diarios de la fisio</span></button></div></div>
+<div id="appF" hidden><header><div class="top"><button class="back" data-go="home">‹ Inicio</button><h1>Fisio codo</h1></div>
+<nav class="ftabs"><button data-t="hoy" class="on">Día</button><button data-t="seg">Seguimiento</button><button data-t="pauta">Pauta</button></nav></header>
+<main id="fmain"></main></div>
+<div id="appP" hidden>
+<header><div class="top"><button class="back" data-go="home">‹ Inicio</button><h1>Pesas</h1><select id="wk" aria-label="Semana"></select></div>
 <nav class="tabs"><button data-v="hoy" class="on">Entreno</button><button data-v="prog">Progreso</button><button data-v="aj">Ajustes</button></nav></header>
 <main id="main"><p class="empty">Cargando…</p></main>
 <div id="ov"><img id="ovi" alt="Foto de la máquina"></div><div id="timer"><div class="in"><span>Descanso</span><b id="tt">0:00</b><button id="tplus">+15 s</button><button id="tskip">Cerrar</button></div></div>
+</div>
 <script>const E={};
 E.ton=s=>s.reduce((a,[p,r])=>a+p*r,0);
 E.rm=s=>{const n=s.length,P=s.reduce((a,x)=>a+x[0],0)/n,R=s.reduce((a,x)=>a+x[1],0)/n;return P*(1+0.0333*R)};
@@ -90,7 +132,7 @@ E.presc=(W,setsOf,i,id,par,g)=>{
 </script>
 <script>{
 let D={ex:[],hist:[],fixes:[]},EX=[];const MULTI=['d1e1','d1e2','d1e3','d2e1','d2e2','d3e1','d3e2','d3e3','d4e1','d4e3'];
-const LS='entreno-fuerza-pwa',VER='3';
+const LS='entreno-fuerza-pwa',VER='4';
 const def=()=>({v:2,ex:[],hist:[],fixes:[],ts:0,g:{dpct:50,dcut:50,reent:87.5,drest:90},par:{},weeks:[{key:'n1',type:'reentry'}],log:{},cur:null,day:1});
 let S=def(),view='hoy',dirty=new Set(),tmr=null,tEnd=0;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -218,4 +260,145 @@ loadLS();if(!S.cur)S.cur=S.weeks[S.weeks.length-1].key;render();idbOpen().then(i
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }</script>
+<script>{
+const START='2026-12-21';
+const YT=id=>'https://www.youtube.com/watch?v='+id;
+const FX=[
+{id:'iso',g:'d',from:1,name:'Isométrico de extensión de muñeca',dose:'4–5 rep × 30–45 s de contracción · descanso el doble (60–90 s) · 1 vez al día',
+ how:['Antebrazo apoyado, palma hacia abajo (pronación).','Codo a 90°. En fases avanzadas, con el codo estirado.','Muñeca algo levantada: 20–30° de extensión.','Sujeta una mancuerna o empuja contra la otra mano o la mesa, SIN que haya movimiento.','Mantén la contracción 30–45 s. Descansa el doble entre repeticiones.'],
+ v:'MYd74BTpqBs',vl:'[P]rehab · en inglés · 0:38',q:'isométrico extensión de muñeca epicondilitis'},
+{id:'remo',g:'d',from:1,name:'Remo con banda elástica o mancuerna',dose:'3 × 12–15',
+ how:['Tira hacia atrás juntando las escápulas.','Codo pegado al cuerpo.','No subas los hombros hacia las orejas.'],
+ v:'48A6G2fcA3c',vl:'Hospital Univ. Costa del Sol · 1:27',q:'remo con banda elástica retracción escapular'},
+{id:'rot',g:'d',from:1,name:'Rotación externa de hombro con banda',dose:'3 × 12–15',
+ how:['Codo a 90°, pegado al costado.','Gira el antebrazo hacia fuera.','Vuelve despacio.'],
+ v:'wQdfeB80fqo',vl:'Paco The Fisio · 0:36',q:'rotación externa hombro banda elástica codo pegado'},
+{id:'wall',g:'d',from:1,name:'Flexión en pared «plus» (protracción escapular)',dose:'3 × 12',
+ how:['Haz una flexión contra la pared.','Al final del empuje, empuja un poco más separando las escápulas.','Empieza en la pared. Más adelante se puede hacer a cuatro patas.'],
+ v:'794X7V6OdI8',vl:'DanielMTrainer · 0:50',q:'push up plus pared serrato'},
+{id:'exc',g:'d',from:1,name:'Excéntrico de muñeca con mancuerna',dose:'3 × 10–15 · 1 min de descanso entre series · 1 vez al día',
+ how:['Sentado. Antebrazo apoyado en la mesa o el muslo, palma abajo y la muñeca fuera del borde.','Con la mano sana, sube la muñeca afectada hasta la extensión máxima.','Baja el peso despacio (3–4 s) solo con el brazo afectado.','Vuelve a subir con ayuda de la mano sana.'],
+ v:'r1yrlQyXZuc',vl:'Proet · 0:16'},
+{id:'tyl',g:'d',from:1,name:'Tyler Twist (FlexBar o toalla enrollada)',dose:'3 × 15 al día',
+ how:['Sujeta la barra o la toalla en vertical: mano afectada arriba con la muñeca en extensión, mano sana abajo.','Retuércela con la mano sana.','Lleva los dos brazos al frente con los codos estirados.','Deja que la muñeca afectada se flexione despacio (4 s) controlando cómo se desenrolla.','Es como escurrir una toalla, pero en vertical.'],
+ v:'gsKGbqA9aNo',vl:'Dr. Phil Page (Thera-Band) · en inglés · 0:21',q:'tyler twist epicondilitis toalla'},
+{id:'hsrE',g:'h',name:'HSR: extensión de muñeca con mancuerna',
+ how:['Antebrazo apoyado, palma abajo.','Sube la mancuerna en 3–4 s (fase concéntrica).','Bájala en 3–4 s (fase excéntrica).','Usa todo el recorrido.'],
+},
+{id:'hsrP',g:'h',name:'HSR: prono-supinación con mancuerna',
+ how:['Codo a 90°, pegado al cuerpo o apoyado.','Coge la mancuerna por un extremo, como un martillo.','Gira la palma hacia arriba (supinación) en 3–4 s.','Gírala hacia abajo (pronación) en 3–4 s.'],
+},
+{id:'est',g:'d',from:3,name:'Estiramiento de extensores de muñeca',dose:'3 × 30 s · antes y/o después de los ejercicios de fuerza',
+ how:['Codo completamente estirado, palma hacia abajo.','Con la otra mano, flexiona la muñeca hacia abajo con suavidad.','Para al notar tensión moderada en el epicóndilo (codo), sin dolor agudo.','Aguanta 30 s.'],
+ v:'w4gQQwsOxRw',vl:'Sanitas · 0:24',q:'estiramiento extensores de muñeca epicondilitis'},
+{id:'pel',g:'d',from:5,name:'Prensión con pelota blanda',dose:'3 × 10 · aprieta 5 s cada una',
+ how:['Pelota de espuma o silicona.','Muñeca en posición neutra (ligera extensión de 15–20°).','Hazlo con el codo ligeramente flexionado y luego con el codo extendido.','Aprieta 5 s y suelta.'],
+}
+];
+const NAME=Object.fromEntries(FX.map(f=>[f.id,f.name]));
+const SHORT={iso:'Isométrico',remo:'Remo',rot:'Rotación externa',wall:'Flexión pared',exc:'Excéntrico',tyl:'Tyler Twist',hsrE:'HSR extensión',hsrP:'HSR prono-sup.',est:'Estiramiento',pel:'Pelota'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// ---- fechas (hora local)
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addD=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+const diff=(a,b)=>Math.round((parse(a)-parse(b))/864e5);
+const today=()=>iso(new Date());
+const week=s=>Math.floor(diff(s,START)/7)+1;
+const isHsr=s=>[1,3,5].includes(parse(s).getDay());
+const req=s=>{if(diff(s,START)<0)return[];const w=week(s);return FX.filter(f=>f.g==='h'?isHsr(s):w>=f.from).map(f=>f.id)};
+const hsrReps=w=>w<=2?15:w<=4?12:w<=6?10:w<=8?8:6;
+const blockTxt=w=>w<=2?'Semanas 1–2':w<=4?'Semanas 3–4':w<=6?'Semanas 5–6':w<=8?'Semanas 7–8':w<=12?'Semanas 9–12':'Fin del protocolo';
+const DOW=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const fShort=s=>{const d=parse(s);return DOW[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1)};
+const fLong=s=>{const t=parse(s).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'});return t.charAt(0).toUpperCase()+t.slice(1)};
+// ---- estado
+const LSF='entreno-fisio-v1';
+const defF=()=>({v:1,ts:0,done:{},pain:{},note:{}});
+let F=defF(),fdb=null,fuid=null,fview='hoy',fday=today(),mode='home';
+try{const t=localStorage.getItem(LSF);if(t){const o=JSON.parse(t);if(o&&o.v===1)F=Object.assign(defF(),o)}}catch(e){}
+const status=s=>{const r=req(s),d=F.done[s]||{},n=r.filter(id=>d[id]).length;return{r,n,st:!r.length?'na':n===r.length?'full':n?'part':'none'}};
+function fmsg(t){const el=document.getElementById('fsync');if(el)el.textContent=t}
+function lsSave(){try{localStorage.setItem(LSF,JSON.stringify(F))}catch(e){}}
+async function push(){if(!fdb||!fuid){fmsg('Guardado en este móvil');return}try{await fdb.doc(`data/users/${fuid}/fisio`).set(JSON.parse(JSON.stringify(F)));fmsg('Guardado en tu cuenta')}catch(e){fmsg('Sin conexión: guardado en el dispositivo')}}
+function save(){F.ts=Date.now();lsSave();clearTimeout(save.t);save.t=setTimeout(push,800)}
+window.FIS={attach(db,uid,remote){fdb=db;fuid=uid;if(remote&&remote.v===1&&remote.ts>(F.ts||0)){F=Object.assign(defF(),JSON.parse(JSON.stringify(remote)));lsSave();if(mode==='fisio')renderF();homeInfo()}else if(F.ts&&(!remote||F.ts>remote.ts))push()}};
+// ---- navegación
+const $=id=>document.getElementById(id);
+function go(m){mode=m;$('home').hidden=m!=='home';$('appP').hidden=m!=='pesas';$('appF').hidden=m!=='fisio';
+ if(m==='fisio'){fview='hoy';fday=today();renderF()}if(m==='home')homeInfo();scrollTo(0,0)}
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
+function homeInfo(){const t=today(),el=$('hmF');if(!el)return;if(diff(t,START)<0){el.textContent='Empieza el lunes 21/12. Ejercicios diarios con check.';return}
+ const s=status(t);el.textContent=`Hoy, semana ${week(t)}: ${s.n} de ${s.r.length} hechos${s.st==='full'?' ✓':''}`}
+document.querySelectorAll('nav.ftabs button').forEach(b=>b.addEventListener('click',()=>{fview=b.dataset.t;if(fview==='hoy'&&!fday)fday=today();renderF();scrollTo(0,0)}));
+// ---- vista Día
+function card(f,on,dis,dose){return `<div class="fcard ${on?'on':''}" data-card="${f.id}"><div class="fhd"><button class="chk ${on?'on':''}" data-chk="${f.id}" ${dis?'disabled':''} aria-pressed="${on}" aria-label="Hecho: ${esc(f.name)}">✓</button><div><h3>${esc(f.name)}</h3><div class="dose">${esc(dose||f.dose)}</div></div></div>
+<details><summary>Cómo se hace</summary><ol>${f.how.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${f.v?`<p class="vid"><a href="${YT(f.v)}" target="_blank" rel="noopener">▶ Ver vídeo</a> <span class="meta">${esc(f.vl)}</span></p>`:''}</details></div>`}
+function vHoy(){const s=fday,t=today(),d=diff(s,START),w=week(s),fut=s>t,st=status(s),done=F.done[s]||{};
+ let h=`<div class="fnav"><button data-nav="-1" aria-label="Día anterior">‹</button><div><b>${esc(fLong(s))}</b><span>${d<0?'Antes del inicio':'Semana '+w+(w<=12?' de 12':' · después de las 12 semanas')}${s===t?' · hoy':''}</span></div><button data-nav="1" aria-label="Día siguiente">›</button></div>`;
+ if(s!==t)h+=`<button class="btn l fw" data-nav="0">Volver a hoy</button>`;
+ if(d<0)return h+`<p class="empty">La pauta empieza el lunes 21 de diciembre de 2026.</p><button class="btn fw" data-goto="${START}">Ver el primer día</button>`;
+ h+=`<div class="rule">Regla: dolor máximo 3–4/10 durante el ejercicio, y que se pase en las 24 h siguientes.</div>`;
+ h+=`<div class="prog"><div class="bar"><i id="fbar" style="width:${Math.round(st.n/st.r.length*100)}%"></i></div><span id="fcnt">${st.n} de ${st.r.length} hechos</span></div>`;
+ if(fut)h+=`<p class="meta">Día futuro: podrás marcarlo ese día.</p>`;
+ h+=`<h2 class="gh">Todos los días</h2>`;
+ h+=FX.filter(f=>f.g==='d'&&w>=f.from).map(f=>card(f,!!done[f.id],fut)).join('');
+ if(isHsr(s)){const r=hsrReps(w);
+  h+=`<h2 class="gh">HSR · lunes, miércoles y viernes</h2><div class="info"><b>${blockTxt(w)}: 3 × ${r}</b>${w>12?'. Has terminado las 12 semanas: pregunta a la fisio cómo seguir.':''}<br>Sube el peso en cada cambio de bloque. Bloques de 2 semanas: <b>interpretación nuestra, pendiente de confirmar con la fisio</b> (ella dijo «progresar cada 2–3 semanas»).</div>`;
+  if([3,5,7,9].includes(w)&&parse(s).getDay()===1)h+=`<div class="rule">Hoy empieza bloque nuevo: sube el peso.</div>`;
+  h+=FX.filter(f=>f.g==='h').map(f=>card(f,!!done[f.id],fut,`3 × ${r} · 3–4 s arriba y 3–4 s abajo`)).join('')}
+ else h+=`<p class="meta gh2">Hoy no toca HSR (solo lunes, miércoles y viernes, con 48 h de descanso).</p>`;
+ const nx=[];if(w<3)nx.push(`Desde el lunes ${fShort(addD(START,14)).slice(4)} (semana 3): estiramiento de extensores.`);if(w<5)nx.push(`Desde el lunes ${fShort(addD(START,28)).slice(4)} (semana 5): prensión con pelota blanda.`);
+ if(nx.length)h+=`<h2 class="gh">Próximamente</h2><ul class="meta">${nx.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+ if(!fut){h+=`<button class="btn g fw" id="fall">Marcar todo como hecho</button>`;
+  const p=F.pain[s];h+=`<h2 class="gh">Cómo ha ido</h2><label class="f" for="fpain">Dolor máximo durante los ejercicios (0–10)</label><select id="fpain" class="fin"><option value="">–</option>${[0,1,2,3,4,5,6,7,8,9,10].map(v=>`<option ${p===v?'selected':''}>${v}</option>`).join('')}</select><div id="fpw" class="pain2">${p>4?'Por encima de 3–4/10: baja la carga y coméntalo con la fisio.':''}</div>
+  <label class="f" for="fnote">Nota (opcional)</label><input id="fnote" class="fin" maxlength="200" placeholder="Ej.: molestia al bajar en el excéntrico" value="${esc(F.note[s]||'')}">`}
+ return h+`<p class="meta" id="fsync"></p>`}
+function bindHoyF(){const s=fday;
+ document.querySelectorAll('[data-nav]').forEach(b=>b.addEventListener('click',()=>{const n=+b.dataset.nav;fday=n?addD(fday,n):today();renderF()}));
+ document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>{fday=b.dataset.goto;renderF()}));
+ const upd=()=>{const st=status(s);$('fcnt').textContent=`${st.n} de ${st.r.length} hechos`;$('fbar').style.width=Math.round(st.n/st.r.length*100)+'%'};
+ const setChk=(id,on)=>{const b=document.querySelector(`[data-chk="${id}"]`);if(!b)return;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.closest('.fcard').classList.toggle('on',on)};
+ document.querySelectorAll('[data-chk]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.chk;F.done[s]=F.done[s]||{};const on=!F.done[s][id];if(on)F.done[s][id]=1;else delete F.done[s][id];if(!Object.keys(F.done[s]).length)delete F.done[s];setChk(id,on);upd();save()}));
+ const all=$('fall');if(all)all.addEventListener('click',()=>{F.done[s]=F.done[s]||{};req(s).forEach(id=>{F.done[s][id]=1;setChk(id,true)});upd();save()});
+ const p=$('fpain');if(p)p.addEventListener('change',()=>{if(p.value==='')delete F.pain[s];else F.pain[s]=+p.value;$('fpw').textContent=F.pain[s]>4?'Por encima de 3–4/10: baja la carga y coméntalo con la fisio.':'';save()});
+ const no=$('fnote');if(no)no.addEventListener('input',()=>{const v=no.value.slice(0,200);if(v)F.note[s]=v;else delete F.note[s];save()})}
+// ---- vista Seguimiento
+function vSeg(){const t=today();if(diff(t,START)<0)return `<p class="empty">Aún no ha empezado. La pauta arranca el lunes 21/12/2026.</p>`;
+ let full=0,part=0,none=0,hsrDone=0,hsrExp=0;const miss=[];
+ for(let s=START;s<=t;s=addD(s,1)){const st=status(s);if(isHsr(s)){if(s<t||F.done[s]?.hsrE&&F.done[s]?.hsrP)hsrExp++;if(F.done[s]?.hsrE&&F.done[s]?.hsrP)hsrDone++}
+  if(s===t)continue;if(st.st==='full')full++;else{if(st.st==='part')part++;else none++;miss.unshift({s,st})}}
+ let streak=0,c=status(t).st==='full'?t:addD(t,-1);while(c>=START&&status(c).st==='full'){streak++;c=addD(c,-1)}
+ const pts=Object.keys(F.pain).filter(s=>s<=t).sort();const lastP=pts.length?F.pain[pts[pts.length-1]]:null;
+ let h=`<div class="kpis"><div class="kpi"><b>${full}</b><span>días completos</span></div><div class="kpi"><b>${part+none}</b><span>días con algo pendiente</span></div><div class="kpi"><b>${streak}</b><span>racha de días completos</span></div></div>`;
+ h+=`<p class="meta">Sesiones HSR completas: ${hsrDone} de ${hsrExp}. Hoy no cuenta como pendiente hasta que acabe el día.${lastP!=null?` Último dolor anotado: ${lastP}/10 (${fShort(pts[pts.length-1])}).`:''}</p>`;
+ const nw=Math.max(12,week(t));h+=`<div class="cal"><span></span>${['L','M','X','J','V','S','D'].map(x=>`<b>${x}</b>`).join('')}`;
+ for(let w=1;w<=nw;w++){h+=`<span class="wl">S${w}</span>`;for(let k=0;k<7;k++){const s=addD(START,(w-1)*7+k),st=status(s),cls=s>t?'fut':s===t?(st.st==='full'?'full':'tod'):st.st==='full'?'full':st.st==='part'?'part':'miss';
+  h+=`<button class="dc ${cls}${s===t?' now':''}" data-day="${s}" aria-label="${esc(fLong(s))}: ${st.n} de ${st.r.length}">${parse(s).getDate()}${F.pain[s]>4?'<i>!</i>':''}</button>`}}
+ h+=`</div><p class="legend"><span class="dc full"></span>completo <span class="dc part"></span>a medias <span class="dc miss"></span>sin hacer <span class="dc fut"></span>futuro · <b>!</b> dolor &gt; 4</p><p class="meta">Toca un día para verlo o completarlo.</p>`;
+ h+=`<h2 class="gh">Días con algo pendiente</h2>`;
+ h+=miss.length?`<ul class="miss">${miss.slice(0,21).map(({s,st})=>{const d=F.done[s]||{};const f=st.r.filter(id=>!d[id]).map(id=>SHORT[id]);return`<li><button class="lnk" data-day="${s}">${fShort(s)}</button> · ${st.n}/${st.r.length} · falta: ${esc(f.join(', '))}</li>`}).join('')}</ul>`:`<p class="meta">Ninguno. Todo al día.</p>`;
+ return h+`<p class="meta" id="fsync"></p>`}
+function bindSeg(){document.querySelectorAll('[data-day]').forEach(b=>b.addEventListener('click',()=>{fday=b.dataset.day;fview='hoy';renderF();scrollTo(0,0)}))}
+// ---- vista Pauta
+function vPauta(){return `<h2 class="gh" style="margin-top:0">Pauta de la fisio</h2>
+<div class="rule">Hazlos con molestia leve: hasta 3–4/10 durante el ejercicio, siempre que remita en las 24 h siguientes.</div>
+<h3 class="ph">Todos los días (desde el lunes 21/12)</h3><ul>${FX.filter(f=>f.g==='d'&&f.from===1).map(f=>`<li><b>${esc(f.name)}</b>: ${esc(f.dose)}</li>`).join('')}</ul>
+<h3 class="ph">HSR, 3 días por semana (L-X-V, 48 h entre sesiones)</h3><ul><li><b>Extensión de muñeca con mancuerna</b> y <b>prono-supinación con mancuerna</b>: subir en 3–4 s y bajar en 3–4 s.</li></ul>
+<table><thead><tr><th>Semanas</th><th>Series × reps</th><th>Sesiones</th></tr></thead><tbody><tr><td>1–2</td><td>3 × 15</td><td>6</td></tr><tr><td>3–4</td><td>3 × 12</td><td>6</td></tr><tr><td>5–6</td><td>3 × 10</td><td>6</td></tr><tr><td>7–8</td><td>3 × 8</td><td>6</td></tr><tr><td>9–12</td><td>3 × 6 (pesado)</td><td>12</td></tr></tbody></table>
+<div class="info">Sube el peso en cada cambio de bloque. La fisio dijo «progresión de carga cada 2–3 semanas». Repartirlo en bloques de 2 semanas es <b>interpretación nuestra, pendiente de confirmar con la fisio</b>.</div>
+<h3 class="ph">Desde la semana 3 (lunes ${fShort(addD(START,14)).slice(4)})</h3><ul><li><b>Estiramiento de extensores de muñeca</b>: 3 × 30 s, antes y/o después de la fuerza.</li></ul>
+<h3 class="ph">Desde la semana 5 (lunes ${fShort(addD(START,28)).slice(4)})</h3><ul><li><b>Prensión con pelota blanda</b>: 3 × 10, apretando 5 s cada una.</li></ul>
+<p class="meta">Cada ejercicio tiene su explicación en la pestaña Día, en «Cómo se hace». Solo llevan vídeo los ejercicios con un vídeo revisado que coincide con la pauta. Los dos HSR y la pelota van solo con la explicación.</p>
+<h3 class="ph">Copia de seguridad</h3><p class="meta">Los checks se guardan solo en este móvil. Si quieres una copia aparte:</p>
+<button class="btn" id="fexp">Copiar datos de la fisio</button> <span id="fexpm" class="meta"></span>
+<label class="f" for="fimp">Restaurar desde una copia</label><textarea id="fimp" placeholder="Pega aquí la copia"></textarea><button class="btn l" id="fimpb">Restaurar</button> <span id="fimpm" class="meta"></span><p class="meta" id="fsync"></p>`}
+function bindPauta(){$('fexp').addEventListener('click',()=>{navigator.clipboard.writeText(JSON.stringify(F)).then(()=>$('fexpm').textContent='Copiado').catch(()=>{$('fimp').value=JSON.stringify(F);$('fexpm').textContent='No se pudo copiar: los tienes en el cuadro de abajo'})});
+ $('fimpb').addEventListener('click',()=>{try{const o=JSON.parse($('fimp').value);if(!o||o.v!==1||typeof o.done!=='object')throw 0;F=Object.assign(defF(),o);save();$('fimpm').textContent='Restaurado'}catch(e){$('fimpm').textContent='La copia no es válida'}})}
+function renderF(){document.querySelectorAll('nav.ftabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===fview));const m=$('fmain');
+ if(fview==='hoy'){m.innerHTML=vHoy();bindHoyF()}else if(fview==='seg'){m.innerHTML=vSeg();bindSeg()}else{m.innerHTML=vPauta();bindPauta()}
+ fmsg(fdb?'Guardado en tu cuenta':'Guardado en este móvil')}
+homeInfo();
+}
+</script>
 </body></html>
