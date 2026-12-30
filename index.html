@@ -140,7 +140,7 @@ E.presc=(W,setsOf,i,id,par,g)=>{
 </script>
 <script>{
 let D={ex:[],hist:[],fixes:[]},EX=[];const MULTI=['d1e1','d1e2','d1e3','d2e1','d2e2','d3e1','d3e2','d3e3','d4e1','d4e3'];
-const LS='entreno-fuerza-pwa',VER='7';
+const LS='entreno-fuerza-pwa',VER='8';
 const def=()=>({v:2,ex:[],hist:[],fixes:[],ts:0,g:{dpct:50,dcut:50,reent:87.5,drest:90},par:{},weeks:[{key:'n1',type:'reentry'}],log:{},cur:null,day:1});
 let S=def(),view='hoy',dirty=new Set(),tmr=null,tEnd=0;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -282,8 +282,8 @@ const FX=[
  how:['Sentado. Antebrazo apoyado en la mesa o el muslo, palma abajo y la muñeca fuera del borde.','Con la mano sana, sube la muñeca afectada hasta la extensión máxima.','Baja el peso despacio (3–4 s) solo con el brazo afectado.','Vuelve a subir con ayuda de la mano sana.'],
  v:'r1yrlQyXZuc',vl:'Proet · 0:16'},
 {id:'tyl',g:'d',from:1,name:'Tyler Twist (FlexBar o toalla enrollada)',dose:'3 × 15 al día',
- how:['Sujeta la barra o la toalla en vertical: mano afectada arriba con la muñeca en extensión, mano sana abajo.','Retuércela con la mano sana.','Lleva los dos brazos al frente con los codos estirados.','Deja que la muñeca afectada se flexione despacio (4 s) controlando cómo se desenrolla.','Es como escurrir una toalla, pero en vertical.','Ojo: en la versión publicada (Tyler 2010) y en los vídeos la mano afectada va abajo, no arriba. Confírmalo con la fisio.'],
- q:'tyler twist epicondilitis toalla'},
+ how:['Sujeta la barra o la toalla en vertical: mano afectada arriba con la muñeca en extensión, mano sana abajo.','Retuércela con la mano sana.','Lleva los dos brazos al frente con los codos estirados.','Deja que la muñeca afectada se flexione despacio (4 s) controlando cómo se desenrolla.','Es como escurrir una toalla, pero en vertical.','Ojo: en la versión publicada (Tyler 2010) y en el vídeo la mano afectada va abajo, no arriba. Confírmalo con la fisio.'],
+ v:'gsKGbqA9aNo',vl:'Dr. Phil Page (Thera-Band) · en inglés · 0:21 · mano afectada abajo, al revés que la pauta',q:'tyler twist epicondilitis toalla'},
 {id:'hsrE',g:'h',name:'HSR: extensión de muñeca con mancuerna',
  how:['Antebrazo apoyado, palma abajo.','Sube la mancuerna en 3–4 s (fase concéntrica).','Bájala en 3–4 s (fase excéntrica).','Usa todo el recorrido.'],
 },
