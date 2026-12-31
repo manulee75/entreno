@@ -347,7 +347,8 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 window.PES={download,share,canShare,importObj,ver:VER,has:()=>S.ex.length>0,last:()=>S.lastBackup,save:()=>stamp('meta'),render};
 }</script>
 <script>{
-const START='2026-12-21';
+const START0='2026-12-30'; // inicio de las pautas anteriores a la versión 10, que no guardaban la fecha
+let START=null; // día elegido por cada persona; null = sin elegir
 const YT=id=>'https://www.youtube.com/watch?v='+id;
 const FX=[
 {id:'iso',g:'d',from:1,name:'Isométrico de extensión de muñeca',dose:'4–5 rep × 30–45 s de contracción · descanso el doble (60–90 s) · 1 vez al día',
@@ -366,8 +367,7 @@ const FX=[
  how:['Sentado. Antebrazo apoyado en la mesa o el muslo, palma abajo y la muñeca fuera del borde.','Con la mano sana, sube la muñeca afectada hasta la extensión máxima.','Baja el peso despacio (3–4 s) solo con el brazo afectado.','Vuelve a subir con ayuda de la mano sana.'],
  v:'r1yrlQyXZuc',vl:'Proet · 0:16'},
 {id:'tyl',g:'d',from:1,name:'Tyler Twist (FlexBar o toalla enrollada)',dose:'3 × 15 al día',
- how:['Sujeta la barra o la toalla en vertical: mano afectada arriba con la muñeca en extensión, mano sana abajo.','Retuércela con la mano sana.','Lleva los dos brazos al frente con los codos estirados.','Deja que la muñeca afectada se flexione despacio (4 s) controlando cómo se desenrolla.','Es como escurrir una toalla, pero en vertical.','Ojo: en la versión publicada (Tyler 2010) y en el vídeo la mano afectada va abajo, no arriba. Confírmalo con la fisio.'],
- v:'gsKGbqA9aNo',vl:'Dr. Phil Page (Thera-Band) · en inglés · 0:21 · mano afectada abajo, al revés que la pauta',q:'tyler twist epicondilitis toalla'},
+ how:['Sujeta la barra o la toalla en vertical: mano afectada arriba con la muñeca en extensión, mano sana abajo.','Mantén los brazos uno encima del otro todo el tiempo. No estires los codos ni pongas los brazos en paralelo.','Retuércela con la mano sana.','Deja que la muñeca afectada se flexione despacio (4 s) controlando cómo se desenrolla.','Es como escurrir una toalla, pero en vertical.']},
 {id:'hsrE',g:'h',name:'HSR: extensión de muñeca con mancuerna',
  how:['Antebrazo apoyado, palma abajo.','Sube la mancuerna en 3–4 s (fase concéntrica).','Bájala en 3–4 s (fase excéntrica).','Usa todo el recorrido.'],
 },
@@ -396,19 +396,24 @@ const req=s=>{if(diff(s,START)<0)return[];const w=week(s);return FX.filter(f=>f.
 const hsrReps=w=>w<=2?15:w<=4?12:w<=6?10:w<=8?8:6;
 const blockTxt=w=>w<=2?'Semanas 1–2':w<=4?'Semanas 3–4':w<=6?'Semanas 5–6':w<=8?'Semanas 7–8':w<=12?'Semanas 9–12':'Fin del protocolo';
 const DOW=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const DOWL=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const fDay=s=>{const d=parse(s);return DOWL[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1)};
+const firstHsr=s=>{if(!isHsr(s))return false;for(let k=diff(s,START)%7;k>0;k--)if(isHsr(addD(s,-k)))return false;return true};
 const fShort=s=>{const d=parse(s);return DOW[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1)};
 const fLong=s=>{const t=parse(s).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'});return t.charAt(0).toUpperCase()+t.slice(1)};
 // ---- estado
 const LSF='entreno-fisio-v1';
 const defF=()=>({v:1,ts:0,done:{},pain:{},note:{}});
+const normF=o=>{const x=Object.assign(defF(),o);if(!x.start&&x.ts)x.start=START0;return x};
+const setF=o=>{F=normF(o);START=F.start||null};
 let F=defF(),fdb=null,fuid=null,fview='hoy',fday=today(),mode='home';
-try{const t=localStorage.getItem(LSF);if(t){const o=JSON.parse(t);if(o&&o.v===1)F=Object.assign(defF(),o)}}catch(e){}
+try{const t=localStorage.getItem(LSF);if(t){const o=JSON.parse(t);if(o&&o.v===1)setF(o)}}catch(e){}
 const status=s=>{const r=req(s),d=F.done[s]||{},n=r.filter(id=>d[id]).length;return{r,n,st:!r.length?'na':n===r.length?'full':n?'part':'none'}};
 function fmsg(t){const el=document.getElementById('fsync');if(el)el.textContent=t}
 function lsSave(){try{localStorage.setItem(LSF,JSON.stringify(F))}catch(e){}}
 async function push(){if(!fdb||!fuid){fmsg('Guardado en este móvil');return}try{await fdb.doc(`data/users/${fuid}/fisio`).set(JSON.parse(JSON.stringify(F)));fmsg('Guardado en tu cuenta')}catch(e){fmsg('Sin conexión: guardado en el dispositivo')}}
 function save(){F.ts=Date.now();lsSave();clearTimeout(save.t);save.t=setTimeout(push,800)}
-window.FIS={get:()=>JSON.parse(JSON.stringify(F)),put(o){if(o&&o.v===1&&typeof o.done==='object'){F=Object.assign(defF(),o);save();homeInfo()}},attach(db,uid,remote){fdb=db;fuid=uid;if(remote&&remote.v===1&&remote.ts>(F.ts||0)){F=Object.assign(defF(),JSON.parse(JSON.stringify(remote)));lsSave();if(mode==='fisio')renderF();homeInfo()}else if(F.ts&&(!remote||F.ts>remote.ts))push()}};
+window.FIS={get:()=>JSON.parse(JSON.stringify(F)),put(o){if(o&&o.v===1&&typeof o.done==='object'&&o.ts){setF(o);save();homeInfo()}},attach(db,uid,remote){fdb=db;fuid=uid;if(remote&&remote.v===1&&remote.ts>(F.ts||0)){setF(JSON.parse(JSON.stringify(remote)));lsSave();if(mode==='fisio')renderF();homeInfo()}else if(F.ts&&(!remote||F.ts>remote.ts))push()}};
 // ---- navegación
 const $=id=>document.getElementById(id);
 function show(m){mode=m;$('home').hidden=m!=='home';$('appP').hidden=m!=='pesas';$('appF').hidden=m!=='fisio';$('appA').hidden=m!=='ajustes';if(m==='ajustes')renderA();if(m==='home')homeInfo()}
@@ -492,16 +497,16 @@ function saveUI(){try{localStorage.setItem(LUI,JSON.stringify({m:mode,fv:fview,f
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveUI()});addEventListener('pagehide',saveUI);
 let st0;addEventListener('scroll',()=>{clearTimeout(st0);st0=setTimeout(saveUI,400)},{passive:true});
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
-function homeInfo(){$('hmC').hidden=!(F.ts||PES.has());$('hmS').hidden=$('hmC').hidden||!PES.canShare();$('hmSt').textContent='Elige dónde guardarla fuera del móvil';const lb=PES.last();$('hmCt').textContent=lb?'Última copia: '+new Date(lb).toLocaleString('es-ES',{day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'})+'':'Aún no has guardado ninguna. Se guardará en Descargas.';const t=today(),el=$('hmF');if(!el)return;if(diff(t,START)<0){el.textContent='Empieza el lunes 21/12. Ejercicios diarios con check.';return}
+function homeInfo(){$('hmC').hidden=!(F.ts||PES.has());$('hmS').hidden=$('hmC').hidden||!PES.canShare();$('hmSt').textContent='Elige dónde guardarla fuera del móvil';const lb=PES.last();$('hmCt').textContent=lb?'Última copia: '+new Date(lb).toLocaleString('es-ES',{day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'})+'':'Aún no has guardado ninguna. Se guardará en Descargas.';const t=today(),el=$('hmF');if(!el)return;if(!START){el.textContent='Elige qué día empiezas la pauta';return}if(diff(t,START)<0){el.textContent=`Empieza el ${fDay(START)}. Ejercicios diarios con check.`;return}
  const s=status(t);el.textContent=`Hoy, semana ${week(t)}: ${s.n} de ${s.r.length} hechos${s.st==='full'?' ✓':''}`}
-document.querySelectorAll('nav.ftabs button').forEach(b=>b.addEventListener('click',()=>{fview=b.dataset.t;if(fview==='hoy'&&!fday)fday=today();renderF();scrollTo(0,0);saveUI()}));
+document.querySelectorAll('nav.ftabs button').forEach(b=>b.addEventListener('click',()=>{fview=b.dataset.t;fstart=false;if(fview==='hoy'&&!fday)fday=today();renderF();scrollTo(0,0);saveUI()}));
 // ---- vista Día
 function card(f,on,dis,dose,reps){return `<div class="fcard ${on?'on':''}" data-card="${f.id}"><div class="fhd"><button class="chk ${on?'on':''}" data-chk="${f.id}" ${dis?'disabled':''} aria-pressed="${on}" aria-label="Hecho: ${esc(f.name)}">✓</button><div><h3>${esc(f.name)}</h3><div class="dose">${esc(dose||f.dose)}</div></div></div>${TM[f.id]?`<button class="tbtn" data-tmr="${f.id}" data-r="${reps||''}" data-fut="${dis?1:''}">⏱ Temporizador</button>`:''}
 <details data-d="${f.id}"><summary>Cómo se hace</summary><ol>${f.how.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${f.v?`<p class="vid"><button class="vbtn" data-vid="${f.v}">▶ Ver vídeo</button> <span class="meta">${esc(f.vl)}</span></p>`:''}</details></div>`}
 function vHoy(){const s=fday,t=today(),d=diff(s,START),w=week(s),fut=s>t,st=status(s),done=F.done[s]||{};
  let h=`<div class="fnav"><button data-nav="-1" aria-label="Día anterior">‹</button><div><b>${esc(fLong(s))}</b><span>${d<0?'Antes del inicio':'Semana '+w+(w<=12?' de 12':' · después de las 12 semanas')}${s===t?' · hoy':''}</span></div><button data-nav="1" aria-label="Día siguiente">›</button></div>`;
  if(s!==t)h+=`<button class="btn l fw" data-nav="0">Volver a hoy</button>`;
- if(d<0)return h+`<p class="empty">La pauta empieza el lunes 21 de diciembre de 2026.</p><button class="btn fw" data-goto="${START}">Ver el primer día</button>`;
+ if(d<0)return h+`<p class="empty">La pauta empieza el ${fDay(START)}.</p><button class="btn fw" data-goto="${START}">Ver el primer día</button>`;
  h+=`<div class="rule">Regla: dolor máximo 3–4/10 durante el ejercicio, y que se pase en las 24 h siguientes.</div>`;
  h+=`<div class="prog"><div class="bar"><i id="fbar" style="width:${Math.round(st.n/st.r.length*100)}%"></i></div><span id="fcnt">${st.n} de ${st.r.length} hechos</span></div>`;
  if(fut)h+=`<p class="meta">Día futuro: podrás marcarlo ese día.</p>`;
@@ -509,10 +514,10 @@ function vHoy(){const s=fday,t=today(),d=diff(s,START),w=week(s),fut=s>t,st=stat
  h+=FX.filter(f=>f.g==='d'&&w>=f.from).map(f=>card(f,!!done[f.id],fut)).join('');
  if(isHsr(s)){const r=hsrReps(w);
   h+=`<h2 class="gh">HSR · lunes, miércoles y viernes</h2><div class="info"><b>${blockTxt(w)}: 3 × ${r}</b>${w>12?'. Has terminado las 12 semanas: pregunta a la fisio cómo seguir.':''}<br>Sube el peso en cada cambio de bloque. Bloques de 2 semanas: <b>interpretación nuestra, pendiente de confirmar con la fisio</b> (ella dijo «progresar cada 2–3 semanas»).</div>`;
-  if([3,5,7,9].includes(w)&&parse(s).getDay()===1)h+=`<div class="rule">Hoy empieza bloque nuevo: sube el peso.</div>`;
+  if([3,5,7,9].includes(w)&&firstHsr(s))h+=`<div class="rule">Hoy empieza bloque nuevo: sube el peso.</div>`;
   h+=FX.filter(f=>f.g==='h').map(f=>card(f,!!done[f.id],fut,`3 × ${r} · 3–4 s arriba y 3–4 s abajo`,r)).join('')}
  else h+=`<p class="meta gh2">Hoy no toca HSR (solo lunes, miércoles y viernes, con 48 h de descanso).</p>`;
- const nx=[];if(w<3)nx.push(`Desde el lunes ${fShort(addD(START,14)).slice(4)} (semana 3): estiramiento de extensores.`);if(w<5)nx.push(`Desde el lunes ${fShort(addD(START,28)).slice(4)} (semana 5): prensión con pelota blanda.`);
+ const nx=[];if(w<3)nx.push(`Desde el ${fDay(addD(START,14))} (semana 3): estiramiento de extensores.`);if(w<5)nx.push(`Desde el ${fDay(addD(START,28))} (semana 5): prensión con pelota blanda.`);
  if(nx.length)h+=`<h2 class="gh">Próximamente</h2><ul class="meta">${nx.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
  if(!fut){h+=`<button class="btn g fw" id="fall">Marcar todo como hecho</button>`;
   const p=F.pain[s];h+=`<h2 class="gh">Cómo ha ido</h2><label class="f" for="fpain">Dolor máximo durante los ejercicios (0–10)</label><select id="fpain" class="fin"><option value="">–</option>${[0,1,2,3,4,5,6,7,8,9,10].map(v=>`<option ${p===v?'selected':''}>${v}</option>`).join('')}</select><div id="fpw" class="pain2">${p>4?'Por encima de 3–4/10: baja la carga y coméntalo con la fisio.':''}</div>
@@ -528,7 +533,7 @@ function bindHoyF(){const s=fday;
  const p=$('fpain');if(p)p.addEventListener('change',()=>{if(p.value==='')delete F.pain[s];else F.pain[s]=+p.value;$('fpw').textContent=F.pain[s]>4?'Por encima de 3–4/10: baja la carga y coméntalo con la fisio.':'';save()});
  const no=$('fnote');if(no)no.addEventListener('input',()=>{const v=no.value.slice(0,200);if(v)F.note[s]=v;else delete F.note[s];save()})}
 // ---- vista Seguimiento
-function vSeg(){const t=today();if(diff(t,START)<0)return `<p class="empty">Aún no ha empezado. La pauta arranca el lunes 21/12/2026.</p>`;
+function vSeg(){const t=today();if(diff(t,START)<0)return `<p class="empty">Aún no ha empezado. La pauta arranca el ${fDay(START)}.</p>`;
  let full=0,part=0,none=0,hsrDone=0,hsrExp=0;const miss=[];
  for(let s=START;s<=t;s=addD(s,1)){const st=status(s);if(isHsr(s)){if(s<t||F.done[s]?.hsrE&&F.done[s]?.hsrP)hsrExp++;if(F.done[s]?.hsrE&&F.done[s]?.hsrP)hsrDone++}
   if(s===t)continue;if(st.st==='full')full++;else{if(st.st==='part')part++;else none++;miss.unshift({s,st})}}
@@ -536,7 +541,7 @@ function vSeg(){const t=today();if(diff(t,START)<0)return `<p class="empty">Aún
  const pts=Object.keys(F.pain).filter(s=>s<=t).sort();const lastP=pts.length?F.pain[pts[pts.length-1]]:null;
  let h=`<div class="kpis"><div class="kpi"><b>${full}</b><span>días completos</span></div><div class="kpi"><b>${part+none}</b><span>días con algo pendiente</span></div><div class="kpi"><b>${streak}</b><span>racha de días completos</span></div></div>`;
  h+=`<p class="meta">Sesiones HSR completas: ${hsrDone} de ${hsrExp}. Hoy no cuenta como pendiente hasta que acabe el día.${lastP!=null?` Último dolor anotado: ${lastP}/10 (${fShort(pts[pts.length-1])}).`:''}</p>`;
- const nw=Math.max(12,week(t));h+=`<div class="cal"><span></span>${['L','M','X','J','V','S','D'].map(x=>`<b>${x}</b>`).join('')}`;
+ const nw=Math.max(12,week(t));h+=`<div class="cal"><span></span>${[0,1,2,3,4,5,6].map(k=>['D','L','M','X','J','V','S'][(parse(START).getDay()+k)%7]).map(x=>`<b>${x}</b>`).join('')}`;
  for(let w=1;w<=nw;w++){h+=`<span class="wl">S${w}</span>`;for(let k=0;k<7;k++){const s=addD(START,(w-1)*7+k),st=status(s),cls=s>t?'fut':s===t?(st.st==='full'?'full':'tod'):st.st==='full'?'full':st.st==='part'?'part':'miss';
   h+=`<button class="dc ${cls}${s===t?' now':''}" data-day="${s}" aria-label="${esc(fLong(s))}: ${st.n} de ${st.r.length}">${parse(s).getDate()}${F.pain[s]>4?'<i>!</i>':''}</button>`}}
  h+=`</div><p class="legend"><span class="dc full"></span>completo <span class="dc part"></span>a medias <span class="dc miss"></span>sin hacer <span class="dc fut"></span>futuro · <b>!</b> dolor &gt; 4</p><p class="meta">Toca un día para verlo o completarlo.</p>`;
@@ -546,16 +551,23 @@ function vSeg(){const t=today();if(diff(t,START)<0)return `<p class="empty">Aún
 function bindSeg(){document.querySelectorAll('[data-day]').forEach(b=>b.addEventListener('click',()=>{fday=b.dataset.day;fview='hoy';renderF();scrollTo(0,0)}))}
 // ---- vista Pauta
 function vPauta(){return `<h2 class="gh" style="margin-top:0">Pauta de la fisio</h2>
+${START?`<p class="meta">Empieza el ${esc(fLong(START).toLowerCase())}. <button class="lnk" id="fchg">Cambiar día de inicio</button></p>`:''}
 <div class="rule">Hazlos con molestia leve: hasta 3–4/10 durante el ejercicio, siempre que remita en las 24 h siguientes.</div>
-<h3 class="ph">Todos los días (desde el lunes 21/12)</h3><ul>${FX.filter(f=>f.g==='d'&&f.from===1).map(f=>`<li><b>${esc(f.name)}</b>: ${esc(f.dose)}</li>`).join('')}</ul>
+<h3 class="ph">Todos los días ${START?`(desde el ${fDay(START)})`:''}</h3><ul>${FX.filter(f=>f.g==='d'&&f.from===1).map(f=>`<li><b>${esc(f.name)}</b>: ${esc(f.dose)}</li>`).join('')}</ul>
 <h3 class="ph">HSR, 3 días por semana (L-X-V, 48 h entre sesiones)</h3><ul><li><b>Extensión de muñeca con mancuerna</b> y <b>prono-supinación con mancuerna</b>: subir en 3–4 s y bajar en 3–4 s.</li></ul>
 <table><thead><tr><th>Semanas</th><th>Series × reps</th><th>Sesiones</th></tr></thead><tbody><tr><td>1–2</td><td>3 × 15</td><td>6</td></tr><tr><td>3–4</td><td>3 × 12</td><td>6</td></tr><tr><td>5–6</td><td>3 × 10</td><td>6</td></tr><tr><td>7–8</td><td>3 × 8</td><td>6</td></tr><tr><td>9–12</td><td>3 × 6 (pesado)</td><td>12</td></tr></tbody></table>
 <div class="info">Sube el peso en cada cambio de bloque. La fisio dijo «progresión de carga cada 2–3 semanas». Repartirlo en bloques de 2 semanas es <b>interpretación nuestra, pendiente de confirmar con la fisio</b>.</div>
-<h3 class="ph">Desde la semana 3 (lunes ${fShort(addD(START,14)).slice(4)})</h3><ul><li><b>Estiramiento de extensores de muñeca</b>: 3 × 30 s, antes y/o después de la fuerza.</li></ul>
-<h3 class="ph">Desde la semana 5 (lunes ${fShort(addD(START,28)).slice(4)})</h3><ul><li><b>Prensión con pelota blanda</b>: 3 × 10, apretando 5 s cada una.</li></ul>
-<p class="meta">Cada ejercicio tiene su explicación en la pestaña Día, en «Cómo se hace». Solo llevan vídeo los ejercicios con un vídeo revisado que coincide con la pauta. Los dos HSR y la pelota van solo con la explicación.</p>
+<h3 class="ph">Desde la semana 3${START?` (${fDay(addD(START,14))})`:''}</h3><ul><li><b>Estiramiento de extensores de muñeca</b>: 3 × 30 s, antes y/o después de la fuerza.</li></ul>
+<h3 class="ph">Desde la semana 5${START?` (${fDay(addD(START,28))})`:''}</h3><ul><li><b>Prensión con pelota blanda</b>: 3 × 10, apretando 5 s cada una.</li></ul>
+<p class="meta">Cada ejercicio tiene su explicación en la pestaña Día, en «Cómo se hace». Solo llevan vídeo los ejercicios con un vídeo revisado que coincide con la pauta. El Tyler Twist, los dos HSR y la pelota van solo con la explicación.</p>
 <p class="meta" id="fsync"></p>`}
-function bindPauta(){}
+function bindPauta(){const c=$('fchg');if(c)c.addEventListener('click',()=>{fstart=true;renderF();scrollTo(0,0)})}
+// ---- día de inicio
+let fstart=false;
+function vStart(){return `<h2 class="gh" style="margin-top:0">¿Qué día ${START?'empieza':'empiezas'} la pauta?</h2><p class="meta">Las 12 semanas se cuentan desde ese día.${START?' Tus checks no se borran.':' Puedes cambiarlo después en la pestaña Pauta.'}</p>
+<label class="f" for="fsd">Día de inicio</label><input type="date" id="fsd" class="fin" value="${START||today()}"><p class="pain2" id="fse"></p><button class="btn g fw" id="fsg">${START?'Guardar':'Empezar la pauta'}</button>${START?'<button class="btn l fw" id="fsx">Cancelar</button>':''}`}
+function bindStart(){$('fsg').addEventListener('click',()=>{const v=$('fsd').value;if(!/^\d{4}-\d\d-\d\d$/.test(v)){$('fse').textContent='Elige un día.';return}
+ START=F.start=v;fstart=false;fview='hoy';fday=today();save();renderF();homeInfo();scrollTo(0,0)});const x=$('fsx');if(x)x.addEventListener('click',()=>{fstart=false;renderF()})}
 function renderA(){const v=window.PES?PES.ver:'?';$('amain').innerHTML=`<h2 class="gh" style="margin-top:0">Actualizar la app</h2><p class="meta">Versión ${esc(v)}. Tus datos y fotos no se borran.</p><button class="btn" id="aupd">Buscar actualización</button> <span id="aupdm" class="meta"></span>
 <h2 class="gh">Copia de seguridad</h2><p class="meta">Todos tus datos están solo en este móvil. También puedes guardar la copia desde el menú principal. La copia guarda en un archivo las pesas (con las fotos) y los checks de la fisio. Descárgala cada semana y guárdala en Drive o en tu correo.</p><button class="btn g" id="adl">Descargar copia</button>${PES.canShare()?` <button class="btn l" id="asha">Enviar a Drive o correo</button>`:''} <span id="asham" class="meta"></span>
 <label class="f" for="afimp">Restaurar desde un archivo de copia</label><input type="file" id="afimp" accept=".json,.txt,application/json,text/plain" style="min-height:44px"> <span id="aimpm" class="meta"></span>
@@ -568,7 +580,7 @@ function renderA(){const v=window.PES?PES.ver:'?';$('amain').innerHTML=`<h2 clas
  $('afimp').addEventListener('change',async e=>{try{imp(JSON.parse(await e.target.files[0].text()))}catch(err){msg(err.message||'Archivo no válido')}});
  $('aimpb').addEventListener('click',()=>{try{imp(JSON.parse($('aimp').value))}catch(err){msg(err.message||'La copia no es válida')}})}
 function renderF(){setTimeout(()=>{document.querySelectorAll('#fmain details').forEach(d=>d.addEventListener('toggle',saveUI));document.querySelectorAll('#fmain [data-vid]').forEach(b=>b.addEventListener('click',()=>openVid(b.dataset.vid)));document.querySelectorAll('#fmain [data-tmr]').forEach(b=>b.addEventListener('click',()=>openTmr(b.dataset.tmr,+b.dataset.r||0)))},0);document.querySelectorAll('nav.ftabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===fview));const m=$('fmain');
- if(fview==='hoy'){m.innerHTML=vHoy();bindHoyF()}else if(fview==='seg'){m.innerHTML=vSeg();bindSeg()}else{m.innerHTML=vPauta();bindPauta()}
+ if(fstart||(!START&&fview!=='pauta')){m.innerHTML=vStart();bindStart()}else if(fview==='hoy'){m.innerHTML=vHoy();bindHoyF()}else if(fview==='seg'){m.innerHTML=vSeg();bindSeg()}else{m.innerHTML=vPauta();bindPauta()}
  fmsg(fdb?'Guardado en tu cuenta':'Guardado en este móvil')}
 history.replaceState({m:'home'},'');
 (()=>{let u=null;try{u=JSON.parse(localStorage.getItem(LUI))}catch(e){}
