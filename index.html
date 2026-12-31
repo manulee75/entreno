@@ -334,7 +334,7 @@ function onboard(){return `<h2 style="font-size:22px;margin-top:6px">Bienvenido<
 <details class="card" style="margin-top:0"><summary>Ya tengo una copia de mis datos</summary><label class="f" for="fbase">Elige tu archivo de copia</label><input type="file" id="fbase" accept=".json,.txt,application/json,text/plain" style="min-height:44px;width:100%"><label class="f" for="tprev">O pega aquí la copia de una versión anterior</label><textarea id="tprev"></textarea><button class="btn l" id="bprev">Añadir</button></details>
 <p id="om" class="meta"></p>`}
 function bindOnboard(){const om=document.getElementById('om');
- document.getElementById('bnew').onclick=()=>{S=Object.assign(def(),{ex:JSON.parse(JSON.stringify(BASE)),weeks:[{key:'n1',type:'base'}],cur:'n1',nofis:true});stamp('meta');render();scrollTo(0,0)};
+ document.getElementById('bnew').onclick=()=>{S=Object.assign(def(),{ex:JSON.parse(JSON.stringify(BASE)),weeks:[{key:'n1',type:'base'}],cur:'n1'});stamp('meta');render();scrollTo(0,0)};
  document.getElementById('fbase').onchange=async e=>{try{const o=JSON.parse(await e.target.files[0].text());importObj(o);if(!S.cur)S.cur=S.weeks[S.weeks.length-1].key;stamp('meta');om.textContent='Datos cargados.';setTimeout(render,1200)}catch(err){om.textContent=err.message||'Archivo no válido'}};
  document.getElementById('bprev').onclick=()=>{try{importObj(JSON.parse(document.getElementById('tprev').value));stamp('meta');render()}catch(err){om.textContent=err.message||'La copia no es válida'}}}
 function render(){W=weeks();const m=document.getElementById('main');if(!EX.length){document.getElementById('wk').innerHTML='';m.innerHTML=onboard();bindOnboard();return}wkSelect();
@@ -344,7 +344,7 @@ const ro=new ResizeObserver(()=>drawChart());ro.observe(document.getElementById(
 loadLS();if(!S.cur)S.cur=S.weeks[S.weeks.length-1].key;render();idbOpen().then(idbAll).then(()=>{if(Object.keys(PH).length)render()});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-window.PES={download,share,canShare,importObj,ver:VER,fis:()=>S.ex.length>0&&!S.nofis,has:()=>S.ex.length>0,last:()=>S.lastBackup,save:()=>stamp('meta'),render};
+window.PES={download,share,canShare,importObj,ver:VER,has:()=>S.ex.length>0,last:()=>S.lastBackup,save:()=>stamp('meta'),render};
 }</script>
 <script>{
 const START='2026-12-21';
@@ -492,9 +492,7 @@ function saveUI(){try{localStorage.setItem(LUI,JSON.stringify({m:mode,fv:fview,f
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveUI()});addEventListener('pagehide',saveUI);
 let st0;addEventListener('scroll',()=>{clearTimeout(st0);st0=setTimeout(saveUI,400)},{passive:true});
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
-// La pauta de fisio es personal: no se ofrece a quien empieza de cero
-const fisOn=()=>!!(F.ts||(window.PES&&PES.fis()));
-function homeInfo(){document.querySelector('.big.f').hidden=!fisOn();$('hmC').hidden=!(F.ts||PES.has());$('hmS').hidden=$('hmC').hidden||!PES.canShare();$('hmSt').textContent='Elige dónde guardarla fuera del móvil';const lb=PES.last();$('hmCt').textContent=lb?'Última copia: '+new Date(lb).toLocaleString('es-ES',{day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'})+'':'Aún no has guardado ninguna. Se guardará en Descargas.';const t=today(),el=$('hmF');if(!el)return;if(diff(t,START)<0){el.textContent='Empieza el lunes 21/12. Ejercicios diarios con check.';return}
+function homeInfo(){$('hmC').hidden=!(F.ts||PES.has());$('hmS').hidden=$('hmC').hidden||!PES.canShare();$('hmSt').textContent='Elige dónde guardarla fuera del móvil';const lb=PES.last();$('hmCt').textContent=lb?'Última copia: '+new Date(lb).toLocaleString('es-ES',{day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'})+'':'Aún no has guardado ninguna. Se guardará en Descargas.';const t=today(),el=$('hmF');if(!el)return;if(diff(t,START)<0){el.textContent='Empieza el lunes 21/12. Ejercicios diarios con check.';return}
  const s=status(t);el.textContent=`Hoy, semana ${week(t)}: ${s.n} de ${s.r.length} hechos${s.st==='full'?' ✓':''}`}
 document.querySelectorAll('nav.ftabs button').forEach(b=>b.addEventListener('click',()=>{fview=b.dataset.t;if(fview==='hoy'&&!fday)fday=today();renderF();scrollTo(0,0);saveUI()}));
 // ---- vista Día
@@ -559,7 +557,7 @@ function vPauta(){return `<h2 class="gh" style="margin-top:0">Pauta de la fisio<
 <p class="meta" id="fsync"></p>`}
 function bindPauta(){}
 function renderA(){const v=window.PES?PES.ver:'?';$('amain').innerHTML=`<h2 class="gh" style="margin-top:0">Actualizar la app</h2><p class="meta">Versión ${esc(v)}. Tus datos y fotos no se borran.</p><button class="btn" id="aupd">Buscar actualización</button> <span id="aupdm" class="meta"></span>
-<h2 class="gh">Copia de seguridad</h2><p class="meta">Todos tus datos están solo en este móvil. También puedes guardar la copia desde el menú principal. La copia guarda en un archivo las pesas (con las fotos)${fisOn()?' y los checks de la fisio':''}. Descárgala cada semana y guárdala en Drive o en tu correo.</p><button class="btn g" id="adl">Descargar copia</button>${PES.canShare()?` <button class="btn l" id="asha">Enviar a Drive o correo</button>`:''} <span id="asham" class="meta"></span>
+<h2 class="gh">Copia de seguridad</h2><p class="meta">Todos tus datos están solo en este móvil. También puedes guardar la copia desde el menú principal. La copia guarda en un archivo las pesas (con las fotos) y los checks de la fisio. Descárgala cada semana y guárdala en Drive o en tu correo.</p><button class="btn g" id="adl">Descargar copia</button>${PES.canShare()?` <button class="btn l" id="asha">Enviar a Drive o correo</button>`:''} <span id="asham" class="meta"></span>
 <label class="f" for="afimp">Restaurar desde un archivo de copia</label><input type="file" id="afimp" accept=".json,.txt,application/json,text/plain" style="min-height:44px"> <span id="aimpm" class="meta"></span>
 <label class="f" for="aimp">O pega una copia (por ejemplo, de una versión anterior)</label><textarea id="aimp" placeholder="Pega aquí la copia"></textarea><button class="btn l" id="aimpb">Restaurar</button>`;
  $('aupd').addEventListener('click',async()=>{$('aupdm').textContent='Actualizando…';saveUI();try{const r=await navigator.serviceWorker?.getRegistration();if(r)await r.update();const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()});
