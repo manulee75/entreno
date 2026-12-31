@@ -115,7 +115,7 @@ ul.miss{padding-left:18px;font-size:14px}.lnk{background:none;border:0;padding:4
 .tbar{height:10px;border-radius:99px;background:var(--b2);overflow:hidden;margin:10px 0}.tbar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s linear}
 .tctl{display:flex;gap:10px;margin:16px 0}.tctl .btn{flex:1}#tend .btn{margin-top:10px}
 </style></head><body>
-<div id="home"><div class="hm"><h1>Entreno</h1><p>¿Qué quieres hacer?</p>
+<div id="home"><form class="hm" id="hmN" hidden><h1>¿Cómo te llamas?</h1><p>Solo te lo pregunto esta vez. Se guarda en este móvil.</p><input class="fin" id="nin" maxlength="30" autocomplete="given-name" aria-label="Tu nombre" style="color:var(--ink)"><p class="pain2" id="nerr" role="alert" style="color:inherit;min-height:22px;margin:6px 0"></p><button class="btn g fw">Continuar</button></form><div class="hm" id="hmM"><h1 id="hmT">Entreno</h1><p>¿Qué quieres hacer?</p>
 <button class="big" data-go="pesas"><b>Pesas</b><span>Entreno de fuerza por semanas y días</span></button>
 <button class="big f" data-go="fisio"><b>Fisio codo</b><span id="hmF">Ejercicios diarios de la fisio</span></button>
 <button class="big s" id="hmC" hidden><b>⬇ Guardar copia en este móvil</b><span id="hmCt"></span></button>
@@ -181,7 +181,7 @@ const BASE=[
 ["d5e4","Extensión de tríceps en polea con cuerda","Codos pegados al cuerpo",0.25],
 ["d5e5","Rotación de columna","Movimiento lento y controlado",0.5]
 ].map(([id,name,note,inc])=>({id,day:+id[1],name,note,inc}));
-const LS='entreno-fuerza-pwa',VER='10';
+const LS='entreno-fuerza-pwa',VER='11';
 const def=()=>({v:2,ex:[],hist:[],fixes:[],ts:0,g:{dpct:50,dcut:50,reent:87.5,drest:90},par:{},weeks:[{key:'n1',type:'reentry'}],log:{},cur:null,day:1});
 let S=def(),view='hoy',dirty=new Set(),tmr=null,tEnd=0;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -211,11 +211,16 @@ function curIdx(){let i=W.findIndex(w=>w.key===S.cur);if(i<0)i=W.length-1;return
 function stamp(k){S.ts=Date.now();try{localStorage.setItem(LS,JSON.stringify(S));syncMsg('Guardado en este móvil')}catch(e){syncMsg('No se pudo guardar: haz una copia en Ajustes')}}
 function syncMsg(t){const el=document.getElementById('sync');if(el)el.textContent=t}
 function loadLS(){try{const t=localStorage.getItem(LS);if(t){const o=JSON.parse(t);if(o&&o.v===2)S=Object.assign(def(),o)}}catch(e){}}
-function importObj(o){if(o&&o.fisio){window.FIS&&FIS.put(o.fisio);delete o.fisio;if(o.v==null)return 'fisio'}if(o&&o.fotos&&typeof o.fotos==='object'){for(const k in o.fotos)if(typeof o.fotos[k]==='string'&&o.fotos[k].startsWith('data:image/')){PH[k]=o.fotos[k];idbPut(k,o.fotos[k])}delete o.fotos}
+function importObj(o){if(o&&o.nombre!=null){if(!getName()&&typeof o.nombre==='string')setName(o.nombre);delete o.nombre}if(o&&o.fisio){window.FIS&&FIS.put(o.fisio);delete o.fisio;if(o.v==null)return 'fisio'}if(o&&o.fotos&&typeof o.fotos==='object'){for(const k in o.fotos)if(typeof o.fotos[k]==='string'&&o.fotos[k].startsWith('data:image/')){PH[k]=o.fotos[k];idbPut(k,o.fotos[k])}delete o.fotos}
  if(o&&o.v===2&&Array.isArray(o.ex)&&o.ex.length){S=Object.assign(def(),o);return 'base'}
  if(o&&o.v===1&&Array.isArray(o.weeks)){if(!S.ex.length)throw new Error('Primero carga el archivo con tu histórico');for(const k of['g','par','weeks','log','cur','day'])if(o[k]!=null)S[k]=o[k];return 'merge'}throw new Error('La copia no es válida')}
-function backupName(){const d=new Date();return 'entreno-copia-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.json'}
-const backupText=()=>JSON.stringify({...S,fotos:PH,fisio:window.FIS&&FIS.get()});
+// Nombre: solo una etiqueta de este móvil (cabecera y archivo de copia); no es una cuenta
+const LN='entreno-nombre';
+const getName=()=>{try{return localStorage.getItem(LN)||''}catch(e){return ''}};
+const setName=n=>{n=String(n||'').trim().slice(0,30);if(n)try{localStorage.setItem(LN,n)}catch(e){}return n};
+const slug=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+function backupName(){const sl=slug(getName());const d=new Date();return 'entreno-copia-'+(sl?sl+'-':'')+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.json'}
+const backupText=()=>JSON.stringify({...S,nombre:getName()||undefined,fotos:PH,fisio:window.FIS&&FIS.get()});
 function download(){const b=new Blob([backupText()],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=backupName();document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);S.lastBackup=Date.now();stamp('meta')}
 // Chrome no deja compartir .json: la copia se comparte como .txt con el mismo contenido
 const shareFile=t=>new File([t],backupName().replace('.json','.txt'),{type:'text/plain'});
@@ -344,7 +349,7 @@ const ro=new ResizeObserver(()=>drawChart());ro.observe(document.getElementById(
 loadLS();if(!S.cur)S.cur=S.weeks[S.weeks.length-1].key;render();idbOpen().then(idbAll).then(()=>{if(Object.keys(PH).length)render()});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-window.PES={download,share,canShare,importObj,ver:VER,has:()=>S.ex.length>0,last:()=>S.lastBackup,save:()=>stamp('meta'),render};
+window.PES={getName,setName,download,share,canShare,importObj,ver:VER,has:()=>S.ex.length>0,last:()=>S.lastBackup,save:()=>stamp('meta'),render};
 }</script>
 <script>{
 const START0='2026-12-30'; // inicio de las pautas anteriores a la versión 10, que no guardaban la fecha
@@ -498,7 +503,10 @@ function saveUI(){try{localStorage.setItem(LUI,JSON.stringify({m:mode,fv:fview,f
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveUI()});addEventListener('pagehide',saveUI);
 let st0;addEventListener('scroll',()=>{clearTimeout(st0);st0=setTimeout(saveUI,400)},{passive:true});
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
-function homeInfo(){$('hmC').hidden=!(F.ts||PES.has());$('hmS').hidden=$('hmC').hidden||!PES.canShare();$('hmSt').textContent='Elige dónde guardarla fuera del móvil';const lb=PES.last();$('hmCt').textContent=lb?'Última copia: '+new Date(lb).toLocaleString('es-ES',{day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'})+'':'Aún no has guardado ninguna. Se guardará en Descargas.';const t=today(),el=$('hmF');if(!el)return;if(!START){el.textContent='Elige qué día empiezas la pauta';return}if(diff(t,START)<0){el.textContent=`Empieza el ${fDay(START)}. Ejercicios diarios con check.`;return}
+let nameSkip=false; // si el móvil no deja guardar, no se repite la pregunta en esta visita
+function homeName(){const n=PES.getName(),ask=!n&&!nameSkip;$('hmN').hidden=!ask;$('hmM').hidden=ask;$('hmT').textContent=n?'Entreno de '+n:'Entreno'}
+$('hmN').addEventListener('submit',e=>{e.preventDefault();const n=PES.setName($('nin').value);if(!n){$('nerr').textContent='Escribe tu nombre.';$('nin').focus();return}nameSkip=true;homeInfo();$('hmT').textContent='Entreno de '+n;scrollTo(0,0)});
+function homeInfo(){homeName();$('hmC').hidden=!(F.ts||PES.has());$('hmS').hidden=$('hmC').hidden||!PES.canShare();$('hmSt').textContent='Elige dónde guardarla fuera del móvil';const lb=PES.last();$('hmCt').textContent=lb?'Última copia: '+new Date(lb).toLocaleString('es-ES',{day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'})+'':'Aún no has guardado ninguna. Se guardará en Descargas.';const t=today(),el=$('hmF');if(!el)return;if(!START){el.textContent='Elige qué día empiezas la pauta';return}if(diff(t,START)<0){el.textContent=`Empieza el ${fDay(START)}. Ejercicios diarios con check.`;return}
  const s=status(t);el.textContent=`Hoy, semana ${week(t)}: ${s.n} de ${s.r.length} hechos${s.st==='full'?' ✓':''}`}
 document.querySelectorAll('nav.ftabs button').forEach(b=>b.addEventListener('click',()=>{fview=b.dataset.t;fstart=false;if(fview==='hoy'&&!fday)fday=today();renderF();scrollTo(0,0);saveUI()}));
 // ---- vista Día
@@ -570,10 +578,12 @@ function vStart(){return `<h2 class="gh" style="margin-top:0">¿Qué día ${STAR
 function bindStart(){$('fsg').addEventListener('click',()=>{const v=$('fsd').value;if(!/^\d{4}-\d\d-\d\d$/.test(v)){$('fse').textContent='Elige un día.';return}
  START=F.start=v;fstart=false;fview='hoy';fday=today();save();renderF();homeInfo();scrollTo(0,0)});const x=$('fsx');if(x)x.addEventListener('click',()=>{fstart=false;renderF()})}
 function renderA(){const v=window.PES?PES.ver:'?';$('amain').innerHTML=`<h2 class="gh" style="margin-top:0">Actualizar la app</h2><p class="meta">Versión ${esc(v)}. Tus datos y fotos no se borran.</p><button class="btn" id="aupd">Buscar actualización</button> <span id="aupdm" class="meta"></span>
+<h2 class="gh">Tu nombre</h2><p class="meta">Sale en el menú y en el nombre de tu copia.</p><input class="fin" id="anom" maxlength="30" aria-label="Tu nombre" value="${esc(PES.getName())}"><button class="btn l" id="anomb" style="margin-top:8px">Guardar nombre</button> <span id="anomm" class="meta"></span>
 <h2 class="gh">Copia de seguridad</h2><p class="meta">Todos tus datos están solo en este móvil. También puedes guardar la copia desde el menú principal. La copia guarda en un archivo las pesas (con las fotos) y los checks de la fisio. Descárgala cada semana y guárdala en Drive o en tu correo.</p><button class="btn g" id="adl">Descargar copia</button>${PES.canShare()?` <button class="btn l" id="asha">Enviar a Drive o correo</button>`:''} <span id="asham" class="meta"></span>
 <label class="f" for="afimp">Restaurar desde un archivo de copia</label><input type="file" id="afimp" accept=".json,.txt,application/json,text/plain" style="min-height:44px"> <span id="aimpm" class="meta"></span>
 <label class="f" for="aimp">O pega una copia (por ejemplo, de una versión anterior)</label><textarea id="aimp" placeholder="Pega aquí la copia"></textarea><button class="btn l" id="aimpb">Restaurar</button>`;
  $('aupd').addEventListener('click',async()=>{$('aupdm').textContent='Actualizando…';saveUI();try{const r=await navigator.serviceWorker?.getRegistration();if(r)await r.update();const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()});
+ $('anomb').addEventListener('click',()=>{const n=PES.setName($('anom').value);$('anomm').textContent=n?'Guardado':'Escribe tu nombre.';homeInfo()});
  $('adl').addEventListener('click',()=>{if(window.PES)PES.download()});
  if($('asha'))$('asha').addEventListener('click',async()=>{$('asham').textContent=await PES.share()});
  const msg=x=>$('aimpm').textContent=x;
