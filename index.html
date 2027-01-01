@@ -110,6 +110,9 @@ ul.miss{padding-left:18px;font-size:14px}.lnk{background:none;border:0;padding:4
 #tov .tbody{max-width:560px;margin:0 auto;padding:14px}
 .trow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--b1)}.trow em{display:block;font-size:12px;color:var(--sec)}
 .tstep{display:flex;align-items:center;gap:10px}.tstep button{width:44px;height:44px;border-radius:10px;border:1px solid var(--b1);background:var(--b2);font-size:22px}.tstep b{min-width:32px;text-align:center}
+.tseg{display:flex;gap:6px;margin:6px 0 4px}.tseg button{flex:1;min-height:48px;border-radius:10px;border:1px solid var(--b1);background:var(--bg);font-weight:600}.tseg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#tarm{display:inline-block;border-radius:99px;padding:8px 20px;margin-top:14px;font:700 20px "Plus Jakarta Sans",sans-serif;background:var(--ink);color:var(--bg)}#tarm.izq{background:var(--accl);color:var(--sec)}
+.k-c #tnum{color:var(--sec)}
 .trun{text-align:center}#tlab{font:700 24px "Plus Jakarta Sans",sans-serif;margin:16px 0 4px}#tnum{font:800 96px/1 "Plus Jakarta Sans",sans-serif;color:var(--acc);margin:8px 0}
 .k-r #tnum,.k-p #tnum{color:var(--sec)}.k-z #tnum{color:var(--mut,#888);font-size:64px}
 .tbar{height:10px;border-radius:99px;background:var(--b2);overflow:hidden;margin:10px 0}.tbar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s linear}
@@ -181,7 +184,7 @@ const BASE=[
 ["d5e4","Extensión de tríceps en polea con cuerda","Codos pegados al cuerpo",0.25],
 ["d5e5","Rotación de columna","Movimiento lento y controlado",0.5]
 ].map(([id,name,note,inc])=>({id,day:+id[1],name,note,inc}));
-const LS='entreno-fuerza-pwa',VER='11';
+const LS='entreno-fuerza-pwa',VER='12';
 const def=()=>({v:2,ex:[],hist:[],fixes:[],ts:0,g:{dpct:50,dcut:50,reent:87.5,drest:90},par:{},weeks:[{key:'n1',type:'reentry'}],log:{},cur:null,day:1});
 let S=def(),view='hoy',dirty=new Set(),tmr=null,tEnd=0;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -430,19 +433,20 @@ function openVid(id){$('vif').src='https://www.youtube.com/embed/'+id+'?autoplay
 function closeVid(){vov.hidden=true;$('vif').src='about:blank'}
 $('vclose').addEventListener('click',()=>{if(history.state&&history.state.v)history.back();else closeVid()});
 // ---- temporizador fisio (solo ejercicios con tiempo en la pauta)
+// two: se puede alternar brazos (sw = segundos para cambiar de brazo). uno: la otra mano ayuda, así que va a un brazo.
 const TM={
- iso:{sets:1,p:[{k:'reps',l:'Repeticiones',d:4,min:4,max:5,st:1},{k:'hold',l:'Contracción (s)',d:30,min:30,max:45,st:5},{k:'rest',l:'Descanso entre repeticiones (s)',d:60,min:60,max:90,st:5}],
+ iso:{sets:1,two:1,sw:5,p:[{k:'reps',l:'Repeticiones',d:4,min:4,max:5,st:1},{k:'hold',l:'Contracción (s)',d:30,min:30,max:45,st:5},{k:'rest',l:'Descanso entre repeticiones (s)',d:60,min:60,max:90,st:5}],
   ph:v=>[{l:'Aguanta la contracción',s:v.hold}],rr:v=>v.rest},
- exc:{sets:3,p:[{k:'reps',l:'Repeticiones por serie',d:10,min:10,max:15,st:1},{k:'down',l:'Bajada (s)',d:4,min:3,max:4,st:1},{k:'up',l:'Subir con la mano sana (s)',d:2,min:1,max:10,st:1,np:1},{k:'rs',l:'Descanso entre series (s)',d:60,min:60,max:60,st:5}],
+ exc:{sets:3,uno:1,p:[{k:'reps',l:'Repeticiones por serie',d:10,min:10,max:15,st:1},{k:'down',l:'Bajada (s)',d:4,min:3,max:4,st:1},{k:'up',l:'Subir con la mano sana (s)',d:2,min:1,max:10,st:1,np:1},{k:'rs',l:'Descanso entre series (s)',d:60,min:60,max:60,st:5}],
   ph:v=>[{l:'Baja despacio',s:v.down},{l:'Sube con la mano sana',s:v.up,z:1}],rs:v=>v.rs},
- tyl:{sets:3,p:[{k:'reps',l:'Repeticiones por serie',d:15,min:15,max:15,st:1},{k:'ecc',l:'Desenrollar (s)',d:4,min:4,max:4,st:1},{k:'up',l:'Volver a retorcer (s)',d:3,min:1,max:10,st:1,np:1}],
+ tyl:{sets:3,two:1,sw:5,tip:'El brazo que se indica va arriba. Al cambiar de brazo, cambia las manos de sitio. Si te duele, cambia el agarre.',p:[{k:'reps',l:'Repeticiones por serie',d:15,min:15,max:15,st:1},{k:'ecc',l:'Desenrollar (s)',d:4,min:4,max:4,st:1},{k:'up',l:'Volver a retorcer (s)',d:3,min:1,max:10,st:1,np:1}],
   ph:v=>[{l:'Deja que la muñeca se flexione',s:v.ecc},{l:'Vuelve a retorcer',s:v.up,z:1}]},
- hsrE:{sets:3,hsr:1,p:[{k:'up',l:'Subida (s)',d:3,min:3,max:4,st:1},{k:'down',l:'Bajada (s)',d:3,min:3,max:4,st:1}],
+ hsrE:{sets:3,hsr:1,two:1,sw:10,p:[{k:'up',l:'Subida (s)',d:3,min:3,max:4,st:1},{k:'down',l:'Bajada (s)',d:3,min:3,max:4,st:1}],
   ph:v=>[{l:'Sube',s:v.up},{l:'Baja',s:v.down}]},
- hsrP:{sets:3,hsr:1,p:[{k:'up',l:'Palma arriba (s)',d:3,min:3,max:4,st:1},{k:'down',l:'Palma abajo (s)',d:3,min:3,max:4,st:1}],
+ hsrP:{sets:3,hsr:1,two:1,sw:10,p:[{k:'up',l:'Palma arriba (s)',d:3,min:3,max:4,st:1},{k:'down',l:'Palma abajo (s)',d:3,min:3,max:4,st:1}],
   ph:v=>[{l:'Gira la palma hacia arriba',s:v.up},{l:'Gira la palma hacia abajo',s:v.down}]},
- est:{sets:3,p:[{k:'hold',l:'Aguante (s)',d:30,min:30,max:30,st:5}],ph:v=>[{l:'Aguanta el estiramiento',s:v.hold}]},
- pel:{sets:3,p:[{k:'reps',l:'Repeticiones por serie',d:10,min:10,max:10,st:1},{k:'sq',l:'Apretar (s)',d:5,min:5,max:5,st:1},{k:'rel',l:'Soltar (s)',d:2,min:1,max:10,st:1,np:1}],
+ est:{sets:3,two:1,sw:5,p:[{k:'hold',l:'Aguante (s)',d:30,min:30,max:30,st:5}],ph:v=>[{l:'Aguanta el estiramiento',s:v.hold}]},
+ pel:{sets:3,two:1,sw:5,p:[{k:'reps',l:'Repeticiones por serie',d:10,min:10,max:10,st:1},{k:'sq',l:'Apretar (s)',d:5,min:5,max:5,st:1},{k:'rel',l:'Soltar (s)',d:2,min:1,max:10,st:1,np:1}],
   ph:v=>[{l:'Aprieta',s:v.sq},{l:'Suelta',s:v.rel,z:1}]}};
 const LTM='entreno-fisio-tmr';
 const tmGet=()=>{try{return JSON.parse(localStorage.getItem(LTM))||{}}catch(e){return{}}};
@@ -453,46 +457,65 @@ function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 async function lockOn(){try{if('wakeLock'in navigator&&!wl)wl=await navigator.wakeLock.request('screen');wl&&wl.addEventListener('release',()=>{wl=null})}catch(e){}}
 function lockOff(){try{wl&&wl.release()}catch(e){}wl=null}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&T&&T.run)lockOn()});
-function tmVals(id,r){const c=TM[id],sv=tmGet()[id]||{},v={};c.p.forEach(p=>{let x=+sv[p.k];if(!(x>=p.min&&x<=p.max))x=p.d;v[p.k]=x});if(c.hsr)v.reps=r||15;return v}
-function tmSteps(id,v){const c=TM[id],out=[],ph=c.ph(v),R=v.reps||1;
+const ARM={d:'derecho',i:'izquierdo'};
+const tmSw=c=>({k:'sw',l:'Cambiar de brazo (s)',d:c.sw,min:5,max:30,st:5,np:1});
+const tmTwo=id=>!!(TM[id].two&&(tmGet()[id]||{}).two),tmFirst=()=>tmGet()._arm==='i'?'i':'d';
+function tmPut(id,o){const a=tmGet();if(id)a[id]=Object.assign(a[id]||{},o);else Object.assign(a,o);try{localStorage.setItem(LTM,JSON.stringify(a))}catch(e){}}
+function tmVals(id,r){const c=TM[id],sv=tmGet()[id]||{},v={};(c.sw?c.p.concat(tmSw(c)):c.p).forEach(p=>{let x=+sv[p.k];if(!(x>=p.min&&x<=p.max))x=p.d;v[p.k]=x});if(c.hsr)v.reps=r||15;return v}
+function tmSteps(id,v){const c=TM[id],out=[],R=v.reps||1,two=tmTwo(id),A=two?(tmFirst()==='d'?['d','i']:['i','d']):[null];
+ const ph=c.ph(v);
+ if(two){const[a,b]=A,sw=(arm,set,rep)=>out.push({l:'Cambia al brazo '+ARM[arm],s:v.sw,k:'c',set,rep,arm}),work=(arm,set,rep)=>ph.forEach(p=>out.push({l:p.l,s:p.s,k:p.z?'z':'w',set,rep,arm}));
+  // Con descanso entre repeticiones (isométrico): una repetición por brazo; se espera solo lo que le falta al primero para completar su descanso
+  if(c.rr){const wait=Math.max(v.sw,c.rr(v)-ph.reduce((t,p)=>t+p.s,0)-v.sw);for(let r=1;r<=R;r++){work(a,1,r);sw(b,1,r);work(b,1,r);if(r<R)out.push({l:'Descanso. Luego, brazo '+ARM[a],s:wait,k:'r',set:1,rep:r})}return out}
+  // Sin descanso en la pauta: la serie de un brazo es el descanso del otro
+  for(let s=1;s<=c.sets;s++){for(let r=1;r<=R;r++)work(a,s,r);sw(b,s,R);for(let r=1;r<=R;r++)work(b,s,r);if(s<c.sets)sw(a,s,R)}
+  return out}
  for(let s=1;s<=c.sets;s++){for(let r=1;r<=R;r++){ph.forEach(p=>out.push({l:p.l,s:p.s,k:p.z?'z':'w',set:s,rep:r}));
    if(r<R&&c.rr)out.push({l:'Descanso',s:c.rr(v),k:'r',set:s,rep:r})}
   if(s<c.sets)out.push(c.rs?{l:'Descanso entre series',s:c.rs(v),k:'r',set:s,rep:R}:{l:'Serie terminada',s:0,k:'m',set:s,rep:R})}
  return out}
 function openTmr(id,r,fut){const f=FX.find(x=>x.id===id);T={id,r,fut,f,run:false,i:-1};history.pushState({m:mode,t:1},'');tmSetup();tov.hidden=false}
 function closeTmr(){if(T)T.run=false;clearInterval(T&&T.iv);lockOff();T=null;tov.hidden=true;tov.innerHTML=''}
-function tmSetup(){const c=TM[T.id],v=tmVals(T.id,T.r);
+function tmSetup(){const c=TM[T.id],v=tmVals(T.id,T.r),two=tmTwo(T.id);
  const row=p=>{const fix=p.min===p.max;return `<div class="trow"><span>${esc(p.l)}${p.np?' <em>no lo marca la pauta</em>':''}</span>${fix?`<b>${v[p.k]}</b>`:`<div class="tstep"><button data-k="${p.k}" data-dl="-${p.st}" aria-label="Menos">−</button><b id="tv-${p.k}">${v[p.k]}</b><button data-k="${p.k}" data-dl="${p.st}" aria-label="Más">+</button></div>`}</div>`};
  tov.innerHTML=`<div class="thd"><button id="tclose">‹ Volver</button><b>${esc(T.f.name)}</b></div><div class="tbody">
- <p class="meta">${c.hsr?`Hoy: 3 × ${v.reps}.`:`${esc(T.f.dose)}.`} Los valores que se pueden cambiar van dentro de lo que dice la pauta.</p>
- ${c.p.map(row).join('')}${c.hsr?`<div class="trow"><span>Repeticiones por serie (según el bloque)</span><b>${v.reps}</b></div>`:''}
- <div class="trow"><span>Series</span><b>${c.sets}</b></div>
- ${c.rs||c.rr?'':`<p class="meta">La pauta no marca descanso entre series: al terminar cada serie, el temporizador espera a que pulses «Siguiente serie».</p>`}
+ ${c.two?`<div class="tseg" role="group" aria-label="Brazos"><button data-two="" class="${two?'':'on'}" aria-pressed="${!two}">Un brazo</button><button data-two="1" class="${two?'on':''}" aria-pressed="${two}">Los dos brazos</button></div>`:''}
+ ${two?`<div class="trow"><span>Empiezo por el brazo</span></div><div class="tseg" role="group" aria-label="Brazo inicial">${['d','i'].map(x=>`<button data-arm="${x}" class="${tmFirst()===x?'on':''}" aria-pressed="${tmFirst()===x}">${x==='d'?'Derecho':'Izquierdo'}</button>`).join('')}</div>`:''}
+ <p class="meta">${c.hsr?`Hoy: 3 × ${v.reps}${two?' con cada brazo':''}.`:`${esc(T.f.dose)}${two?' · con cada brazo':''}.`} Los valores que se pueden cambiar van dentro de lo que dice la pauta.</p>
+ ${two&&c.tip?`<p class="meta">${c.tip}</p>`:''}${c.uno?'<p class="meta">Este va a un brazo: la otra mano ayuda en el movimiento.</p>':''}
+ ${(two&&c.sw?c.p.concat(tmSw(c)):c.p).map(row).join('')}${c.hsr?`<div class="trow"><span>Repeticiones por serie (según el bloque)</span><b>${v.reps}</b></div>`:''}
+ <div class="trow"><span>Series${two?' por brazo':''}</span><b>${c.sets}</b></div>
+ ${two?`<p class="meta">Un brazo descansa mientras trabaja el otro.${c.rr?' Si al primero aún le falta descanso de la pauta, el temporizador espera solo ese resto.':''}</p>`:c.rs||c.rr?'':`<p class="meta">La pauta no marca descanso entre series: al terminar cada serie, el temporizador espera a que pulses «Siguiente serie».</p>`}
  <button class="btn fw" id="tgo">▶ Empezar</button></div>`;
- tov.querySelectorAll('[data-dl]').forEach(b=>b.addEventListener('click',()=>{const p=c.p.find(x=>x.k===b.dataset.k),all=tmGet(),cur=tmVals(T.id,T.r);let x=Math.min(p.max,Math.max(p.min,cur[p.k]+ +b.dataset.dl));all[T.id]=Object.assign(all[T.id]||{},{[p.k]:x});try{localStorage.setItem(LTM,JSON.stringify(all))}catch(e){}$('tv-'+p.k).textContent=x}));
+ tov.querySelectorAll('[data-dl]').forEach(b=>b.addEventListener('click',()=>{const p=c.p.concat(tmSw(c)).find(x=>x.k===b.dataset.k),all=tmGet(),cur=tmVals(T.id,T.r);let x=Math.min(p.max,Math.max(p.min,cur[p.k]+ +b.dataset.dl));all[T.id]=Object.assign(all[T.id]||{},{[p.k]:x});try{localStorage.setItem(LTM,JSON.stringify(all))}catch(e){}$('tv-'+p.k).textContent=x}));
+ tov.querySelectorAll('[data-two]').forEach(b=>b.addEventListener('click',()=>{tmPut(T.id,{two:b.dataset.two?1:0});tmSetup()}));
+ tov.querySelectorAll('[data-arm]').forEach(b=>b.addEventListener('click',()=>{tmPut(null,{_arm:b.dataset.arm});tmSetup()}));
  $('tclose').addEventListener('click',tmBack);$('tgo').addEventListener('click',()=>{tone(1,1);tmStart()})}
 function tmBack(){if(history.state&&history.state.t)history.back();else closeTmr()}
-function tmStart(){const v=tmVals(T.id,T.r);T.steps=[{l:'Prepárate',s:5,k:'p',set:1,rep:1}].concat(tmSteps(T.id,v));T.v=v;T.i=-1;T.run=true;lockOn();
+function tmStart(){const v=tmVals(T.id,T.r);const ss=tmSteps(T.id,v);T.steps=[{l:'Prepárate',s:5,k:'p',set:1,rep:1,arm:ss[0].arm}].concat(ss);T.v=v;T.i=-1;T.run=true;lockOn();
  tov.innerHTML=`<div class="thd"><button id="tclose">‹ Volver</button><b>${esc(T.f.name)}</b></div><div class="tbody trun">
- <div id="tsr" class="meta"></div><div id="tlab"></div><div id="tnum"></div><div class="tbar"><i id="tfill"></i></div><div id="tnext" class="meta"></div>
- <div class="tctl"><button class="btn l" id="tpause">⏸ Pausa</button><button class="btn l" id="tskip">Saltar ›</button></div><button class="btn fw" id="tman" hidden>Siguiente serie ›</button><div id="tend"></div></div>`;
+ <div id="tsr" class="meta"></div><div id="tarm" hidden></div><div id="tlab"></div><div id="tnum"></div><div class="tbar"><i id="tfill"></i></div><div id="tnext" class="meta"></div>
+ <div class="tctl"><button class="btn l" id="tpause">⏸ Pausa</button><button class="btn l" id="tjump">Saltar ›</button></div><button class="btn fw" id="tman" hidden>Siguiente serie ›</button><div id="tend"></div></div>`;
  $('tclose').addEventListener('click',tmBack);
  $('tpause').addEventListener('click',()=>{if(T.run){T.run=false;T.left=T.end-Date.now();$('tpause').textContent='▶ Seguir';lockOff()}else{T.run=true;T.end=Date.now()+T.left;$('tpause').textContent='⏸ Pausa';lockOn()}});
- $('tskip').addEventListener('click',()=>tmNext());$('tman').addEventListener('click',()=>{$('tman').hidden=true;tmNext()});
+ $('tjump').addEventListener('click',()=>tmNext());$('tman').addEventListener('click',()=>{$('tman').hidden=true;tmNext()});
  tmNext();T.iv=setInterval(tmTick,200)}
 function tmNext(){T.i++;const st=T.steps[T.i];if(!st)return tmDone();
+ if(!T.run){T.run=true;$('tpause').textContent='⏸ Pausa';lockOn()}
+ const ar=$('tarm');ar.hidden=!st.arm;ar.className=st.arm==='i'?'izq':'';ar.textContent=st.arm?'Brazo '+ARM[st.arm]:'';
  const c=TM[T.id],R=T.v.reps||1;$('tsr').textContent=`Serie ${st.set} de ${c.sets}`+(R>1?` · Repetición ${st.rep} de ${R}`:'');
- $('tlab').textContent=st.l;tov.className='k-'+st.k;const nx=T.steps[T.i+1];$('tnext').textContent=nx?'Después: '+nx.l+(nx.s?` (${nx.s} s)`:''):'Último paso';
+ $('tlab').textContent=st.l;tov.className='k-'+st.k;const nx=T.steps[T.i+1];$('tnext').textContent=nx?'Después: '+nx.l+(st.k!=='w'&&st.k!=='z'&&nx.arm&&nx.k!=='c'&&nx.arm!==st.arm?', brazo '+ARM[nx.arm]:'')+(nx.s?` (${nx.s} s)`:''):'Último paso';
+ document.querySelector('#tov .tctl').hidden=st.k==='m';
  if(st.k==='m'){T.wait=true;$('tnum').textContent='✓';$('tfill').style.width='100%';$('tman').hidden=false;tone(660,250);buzz([200,100,200]);return}
  T.wait=false;T.dur=st.s*1000;T.end=Date.now()+T.dur;T.last=null;
- if(st.k==='w'){tone(880,180);buzz(150)}else if(st.k==='r'){tone(520,350);buzz([300,120,300])}else if(st.k==='z'){tone(700,90)}
+ if(st.k==='w'){tone(880,180);buzz(150)}else if(st.k==='r'||st.k==='c'){tone(520,350);buzz([300,120,300])}else if(st.k==='z'){tone(700,90)}
  tmTick()}
 function tmTick(){if(!T||!T.steps||T.wait)return;const st=T.steps[T.i];if(!st)return;const left=T.run?T.end-Date.now():T.left;const sec=Math.max(0,Math.ceil(left/1000));
  $('tnum').textContent=sec;$('tfill').style.width=Math.min(100,100-left/T.dur*100)+'%';
- if(T.run&&(st.k==='r'||st.k==='p')&&sec<=3&&sec>0&&T.last!==sec){T.last=sec;tone(440,80)}
+ if(T.run&&(st.k==='r'||st.k==='c'||st.k==='p')&&sec<=3&&sec>0&&T.last!==sec){T.last=sec;tone(440,80)}
  if(T.run&&left<=0)tmNext()}
 function tmDone(){clearInterval(T.iv);T.run=false;lockOff();tone(880,200);setTimeout(()=>tone(1100,400),250);buzz([300,100,300,100,500]);tov.className='k-d';
- $('tlab').textContent='¡Terminado!';$('tnum').textContent='✓';$('tsr').textContent='';$('tnext').textContent='';$('tfill').style.width='100%';
+ $('tarm').hidden=true;$('tlab').textContent='¡Terminado!';$('tnum').textContent='✓';$('tsr').textContent='';$('tnext').textContent='';$('tfill').style.width='100%';
  document.querySelector('#tov .tctl').hidden=true;$('tman').hidden=true;
  const b=document.querySelector(`[data-chk="${T.id}"]`),done=b&&b.classList.contains('on');
  $('tend').innerHTML=(b&&!b.disabled&&!done?`<button class="btn g fw" id="tmark">✓ Marcar como hecho y volver</button>`:'<p class="meta">'+(done?'Ya estaba marcado como hecho.':'')+'</p>')+`<button class="btn l fw" id="tback">Volver sin marcar</button>`;
